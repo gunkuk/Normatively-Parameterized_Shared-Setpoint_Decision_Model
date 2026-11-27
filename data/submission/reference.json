@@ -1,63 +1,290 @@
 {
-  "source": "Frozen historical inputs behind the submitted numerical results",
+  "edition": "BAE-D-26-08813R1, 2026-11-25 resubmission",
   "input_sha256": {
-    "observations.csv": "c848f4fc734e20d70e4b68bc9956e42f148d2ee3d0bb6320a2ff023c22703362",
-    "groups.csv": "1b8dcdf2378248b8ee22f0378861254b81c0582309b0c2061f1d7e753d9aeff8"
+    "observations.csv": "b42f9f17aa16f79e71af93e1c9821d33406993869066806603e28fae6cc15f44",
+    "reference.npz": "c163644b4291ddbccc3e6e84ea76693daa3a527ca05e7540428fbdd0c1ea374e"
   },
-  "welfare": {
-    "atkinson_0.0": {
-      "efficiency": 0.8157501933333333,
-      "equity": 0.5231670908333333,
-      "equality": 0.8886139391666665
-    },
-    "atkinson_0.5": {
-      "efficiency": 0.8148805645833332,
-      "equity": 0.5443484879166668,
-      "equality": 0.8955363766666666
-    },
-    "atkinson_1.0": {
-      "efficiency": 0.8119772833333333,
-      "equity": 0.5564028029166667,
-      "equality": 0.8995733054166669
-    },
-    "atkinson_2.0": {
-      "efficiency": 0.8040721195833334,
-      "equity": 0.5814166816666667,
-      "equality": 0.90681738
-    },
-    "atkinson_inf": {
-      "efficiency": 0.77956403625,
-      "equity": 0.6457291679166667,
-      "equality": 0.9209672770833334
-    },
-    "mean": {
-      "efficiency": 0.8018921999999999,
-      "equity": 0.5798565187499999,
-      "equality": 0.9123762958333334
-    },
-    "median": {
-      "efficiency": 0.8157153404166667,
-      "equity": 0.5291193095833334,
-      "equality": 0.8935538408333332
-    },
-    "pmv": {
-      "efficiency": 0.7113166791666666,
-      "equity": 0.3748362420833333,
-      "equality": 0.8496964591666667
-    },
-    "threshold_cov": {
-      "efficiency": 0.7512446395833333,
-      "equity": 0.5303559825,
-      "equality": 0.8982558383333332
-    }
+  "membership_sha256": "531ffb2d55ee06e96760c5304a52728b38053e0fa9349703d0249b34f51e7539",
+  "participants": 125,
+  "groups": 2400,
+  "figure_sha256": {
+    "Fig.1.png": "2e06d7ca47bf17fe7540d7bda616a37c079efeb868f1e9b57e8f7635d5f40d66",
+    "Fig.10.png": "68236ceeaa54eaa97e5d84384099c69af2f77d48697c80fd74a171a4d7287bae",
+    "Fig.11.png": "1f21e45eaed588f538e5ebef7e4737e3cf1034d0148f1563d1725a52a6a4c015",
+    "Fig.2.png": "04cd49d18c81f9b3292f6df3f19bd02fc59d663bd70dd07657098bd7c6073772",
+    "Fig.3.png": "797bd52aca9d37171b027b7b4044ef262a3e565302e9c79a5aad01dc81313c66",
+    "Fig.4.png": "d810665791054f7218eff982eefcd2bfe401be92408671acb27edaabd2073bf8",
+    "Fig.5.png": "4c1fffd21420efc5b6091b7d6999d6c21c5dffb70457b466865cecb61f2fb825",
+    "Fig.6.png": "323bca5557da14950028e36065d37a599bbc41055aa8fcc47fc760a59c400a0a",
+    "Fig.7.png": "fc99d69967fde3a7acfaa323594cbdb5a8a938a3e0ceab0dafd7e98e3cb2e676",
+    "Fig.8.png": "a63d2e4a3826bba76ecd908d53ba3bf8bb535115a0edc456d3c47172b639a916",
+    "Fig.9.png": "9578a7b66429731a6379d8d55b322d42b7fb055b6c331728ca4ab3673eb0b680",
+    "SM Fig.1.png": "b00ebb36894c8b5fa7aed5c5cd8de521ac4c945eddb4cff16e6e7f3de7c92db2"
   },
-  "known_differences": [
-    "Historical DSF includes 117 PT-filled observations and the final tie overrides; the direct-report mode leaves NA missing.",
-    "Historical decision grid is 15\u201331\u00b0C; submitted Methods describe 12\u201333\u00b0C.",
-    "Historical threshold coverage uses \u00b13\u00b0C; submitted Methods describe \u00b12\u00b0C.",
-    "Historical numeric sex branch treats code 0 as male in PMV metabolism; this is retained solely for historical reproduction.",
-    "DSF population SD is 1.6821\u00b0C and sample SD 1.6958\u00b0C; the submitted text states 1.66\u00b0C."
-  ],
-  "original_result_sha256": "f844957aef1cb333df65f9c6fe73087e07d4354830afd045911bde461eeb92d8",
-  "serialization": "UTF-8 with LF line endings; checksums remain valid in a fresh Git checkout"
+  "supplementary": {
+    "band": {
+      "1": [
+        [
+          0.7843029911265411,
+          0.49104736111110997,
+          0.8870189148112206
+        ],
+        1088
+      ],
+      "2": [
+        [
+          0.7754059936067007,
+          0.5400162500000008,
+          0.9027437595270222
+        ],
+        1481
+      ],
+      "3": [
+        [
+          0.7533019901895924,
+          0.5420313888888848,
+          0.8987553452671976
+        ],
+        2043
+      ]
+    },
+    "width_ranks": {
+      "4": [
+        [
+          9,
+          9,
+          9
+        ],
+        [
+          7,
+          6,
+          4
+        ],
+        [
+          5,
+          4,
+          2
+        ],
+        [
+          2,
+          7,
+          7
+        ],
+        [
+          1,
+          8,
+          8
+        ],
+        [
+          3,
+          5,
+          6
+        ],
+        [
+          4,
+          3,
+          5
+        ],
+        [
+          6,
+          2,
+          3
+        ],
+        [
+          8,
+          1,
+          1
+        ]
+      ],
+      "6": [
+        [
+          9,
+          9,
+          9
+        ],
+        [
+          8,
+          6,
+          4
+        ],
+        [
+          6,
+          2,
+          2
+        ],
+        [
+          2,
+          7,
+          7
+        ],
+        [
+          1,
+          8,
+          8
+        ],
+        [
+          3,
+          5,
+          6
+        ],
+        [
+          4,
+          4,
+          5
+        ],
+        [
+          5,
+          3,
+          3
+        ],
+        [
+          7,
+          1,
+          1
+        ]
+      ],
+      "8": [
+        [
+          9,
+          9,
+          9
+        ],
+        [
+          8,
+          6,
+          3
+        ],
+        [
+          6,
+          2,
+          2
+        ],
+        [
+          1.5,
+          7,
+          7
+        ],
+        [
+          1.5,
+          8,
+          8
+        ],
+        [
+          3,
+          5,
+          6
+        ],
+        [
+          4,
+          4,
+          5
+        ],
+        [
+          5,
+          3,
+          4
+        ],
+        [
+          7,
+          1,
+          1
+        ]
+      ]
+    },
+    "ties_by_parity_rounded": [
+      [
+        751,
+        62.58,
+        1.79,
+        5.22,
+        9.97,
+        3.71
+      ],
+      [
+        4,
+        0.33,
+        1.75,
+        0.0,
+        0.0,
+        0.02
+      ],
+      [
+        730,
+        60.83,
+        1.64,
+        3.94,
+        9.06,
+        3.18
+      ],
+      [
+        617,
+        51.42,
+        1.24,
+        0.0,
+        8.43,
+        2.79
+      ]
+    ]
+  },
+  "figure_data": {
+    "conventional_epsilon_modes": [
+      [
+        0.0,
+        0.7966666666666666
+      ],
+      [
+        0.0,
+        0.5333333333333333
+      ],
+      [
+        3.1,
+        0.41333333333333333
+      ],
+      [
+        0.0,
+        0.8758333333333334
+      ]
+    ],
+    "dominated_cells": [
+      40,
+      16,
+      0,
+      3,
+      3,
+      0,
+      0,
+      0,
+      0
+    ],
+    "exchange_ratios_rounded": [
+      [
+        34.046,
+        11.661,
+        0.342
+      ],
+      [
+        4.831,
+        1.89,
+        0.391
+      ],
+      [
+        3.733,
+        1.148,
+        0.307
+      ],
+      [
+        2.993,
+        0.613,
+        0.205
+      ]
+    ]
+  },
+  "manuscript_sha256": "9e332a0cad381d8ea725741314aa51e62b908cdc196b0abf6f072b0db3507f70",
+  "supplement_sha256": "fa8d030a56a7a9d2dc280ebd7e33283b4d96c3447bcd3b5c43a327f01e15e36c",
+  "demographic_summary": {
+    "women": 62,
+    "men": 63,
+    "age_min_years": 18,
+    "age_max_years": 36
+  }
 }

@@ -1,102 +1,50 @@
-"""Load and validate the compact direct-observation input."""
-
-from __future__ import annotations
-
-from dataclasses import dataclass
+"""Inputs for the 125-participant revised manuscript."""
+from hashlib import sha256
+import json
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
-from . import settings
+from .desired_setpoint import rounded_mean
+
+ROOT = Path(__file__).resolve().parents[2]
+SOURCE = ROOT / "data/submission"
 
 
-@dataclass(frozen=True)
-class Dataset:
-    observations: pd.DataFrame
-    people: pd.DataFrame
-    contract: dict
+def checksum(path):
+    return sha256(path.read_bytes()).hexdigest()
 
 
-def load(path: Path) -> Dataset:
-    """Expand the one-row-per-person file and enforce the data contract."""
-    raw = pd.read_csv(path, keep_default_na=False)
-    required = {
-        "subject",
-        "sex",
-        "age",
-        "weight_kg",
-        "height_m",
-        "desired_setpoints_c",
-    }
-    missing = required.difference(raw.columns)
-    if missing:
-        raise ValueError(f"Missing input columns: {sorted(missing)}")
-    forbidden = [
-        column
-        for column in raw.columns
-        if any(token in column.lower() for token in ("energy", "energyplus"))
-    ]
-    if forbidden:
-        raise ValueError(f"Forbidden input columns: {forbidden}")
-    if len(raw) != settings.EXPECTED_SUBJECTS:
-        raise ValueError(f"Expected {settings.EXPECTED_SUBJECTS} people, found {len(raw)}")
-    if raw["subject"].duplicated().any():
-        raise ValueError("Each subject must occur exactly once in the compact input")
-
-    people = raw[["subject", "sex", "age", "weight_kg", "height_m"]].copy()
-    for column in ("subject", "sex", "age", "weight_kg", "height_m"):
-        people[column] = pd.to_numeric(people[column], errors="raise")
-    if not set(people["sex"].astype(int)).issubset({0, 1}):
-        raise ValueError("sex must use 0=female and 1=male")
-    if (people[["weight_kg", "height_m"]] <= 0).any().any():
-        raise ValueError("weight_kg and height_m must be positive")
-    people["subject"] = people["subject"].astype(int)
-    people["sex"] = people["sex"].astype(int)
-    people["age"] = people["age"].astype(int)
-    people["bmi"] = people["weight_kg"] / people["height_m"] ** 2
-
-    rows = []
-    for record in raw.itertuples(index=False):
-        values = str(record.desired_setpoints_c).split(";")
-        if len(values) != settings.OBSERVATIONS_PER_SUBJECT:
-            raise ValueError(
-                f"Subject {record.subject} must have exactly "
-                f"{settings.OBSERVATIONS_PER_SUBJECT} observations"
-            )
-        for observation, value in enumerate(values):
-            desired = np.nan if value.strip().upper() in {"", "NA", "N/A"} else float(value)
-            rows.append(
-                {
-                    "subject": int(record.subject),
-                    "observation": observation,
-                    "desired_setpoint_c": desired,
-                }
-            )
-
-    observations = pd.DataFrame(rows).merge(
-        people, on="subject", how="left", validate="many_to_one"
-    )
-    if len(observations) != settings.EXPECTED_OBSERVATIONS:
-        raise ValueError(
-            f"Expected {settings.EXPECTED_OBSERVATIONS} observations, found {len(observations)}"
-        )
-    if observations["desired_setpoint_c"].notna().sum() == 0:
-        raise ValueError("At least one direct desired-setpoint observation is required")
-    observed_values = observations["desired_setpoint_c"].dropna()
-    if not observed_values.between(10, 40).all():
-        raise ValueError("Desired setpoints must be plausible Celsius temperatures")
-    missing_desired = int(observations["desired_setpoint_c"].isna().sum())
-    if missing_desired != settings.EXPECTED_MISSING_DESIRED:
-        raise ValueError(
-            f"Expected {settings.EXPECTED_MISSING_DESIRED} missing observations, found {missing_desired}"
-        )
-
-    contract = {
-        "subjects": int(observations["subject"].nunique()),
-        "observations": int(len(observations)),
-        "observations_per_subject": settings.OBSERVATIONS_PER_SUBJECT,
-        "missing_desired_setpoints": missing_desired,
-        "sex_encoding": {"0": "female", "1": "male"},
-    }
-    return Dataset(observations=observations, people=people, contract=contract)
+def load_inputs():
+    reference = json.loads((SOURCE / "reference.json").read_text(encoding="utf-8"))
+    for name, expected in reference["input_sha256"].items():
+        if checksum(SOURCE / name) != expected:
+            raise ValueError(f"Input checksum changed: {name}")
+    observations = pd.read_csv(SOURCE / "observations.csv", keep_default_na=False, dtype={"tp_zero": str})
+    if len(observations) != 128 or observations.slot.tolist() != list(range(1, 129)):
+        raise ValueError("Expected 128 ordered participant slots")
+    records = []
+    for row in observations.itertuples():
+        reported = row.reported_c.split(";")
+        filled = row.filled_c.split(";")
+        neutral = row.tp_zero
+        if len(reported) != 20 or len(filled) != 20 or len(neutral) != 20 or set(neutral) - {"0", "1"}:
+            raise ValueError(f"Invalid observation count or response mask at slot {row.slot}")
+        if all(value == "NA" for value in reported):
+            continue
+        values = np.array(filled, dtype=float)
+        if not np.isfinite(values).all() or any(
+            raw != "NA" and float(raw) != actual for raw, actual in zip(reported, values)
+        ):
+            raise ValueError(f"Invalid filled observations at slot {row.slot}")
+        no_change = values[np.array(list(neutral)) == "1"]
+        records.append(dict(
+            subject=row.slot, met=float(row.met), representative_c=rounded_mean(filled, "1"),
+            within_sd=values.std(ddof=1), within_iqr=np.ptp(np.quantile(values, [.25, .75])),
+            tp_zero_mean=no_change.mean() if len(no_change) else np.nan,
+        ))
+    people = pd.DataFrame(records)
+    if len(people) != 125 or not people.met.between(.8, 2).all():
+        raise ValueError("Expected 125 eligible participants with valid metabolic rates")
+    return people, reference

@@ -1,60 +1,43 @@
-"""Focused tests for frozen-input validation and historical recomputation."""
+"""Regression checks for the revised manuscript inputs and model."""
 from pathlib import Path
-import hashlib
-import json
-import shutil
+from shutil import copytree
 import sys
+from tempfile import TemporaryDirectory
 import unittest
-import uuid
 from unittest.mock import patch
 
-sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"model"))
-from npsdm import submission
-import pandas as pd
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "model"))
+
+from npsdm import adapter, submission
+from npsdm.desired_setpoint import rounded_mean
 
 
 class SubmissionTests(unittest.TestCase):
-    def temporary_root(self):
-        temp_parent = submission.ROOT/"outputs"/"test_temp"
-        temp_parent.mkdir(parents=True,exist_ok=True)
-        root = temp_parent / ("fixture_" + uuid.uuid4().hex)
-        root.mkdir()
-        def cleanup():
-            if not root.resolve().is_relative_to(temp_parent.resolve()):
-                raise RuntimeError("Unsafe test cleanup path")
-            shutil.rmtree(root)
-        self.addCleanup(cleanup)
-        shutil.copytree(submission.ROOT/"data/submission",root/"data/submission")
-        return root
-
     def test_input_hash_rejects_change(self):
-        root = self.temporary_root()
-        source = root/"data/submission/observations.csv"
-        source.write_bytes(source.read_bytes()+b"\n")
-        with patch.object(submission,"ROOT",root):
-            with self.assertRaisesRegex(ValueError,"checksum changed"):
-                submission.load_inputs()
+        with TemporaryDirectory() as directory:
+            source = Path(directory) / "submission"
+            copytree(adapter.SOURCE, source)
+            path = source / "observations.csv"
+            path.write_bytes(path.read_bytes() + b"\n")
+            with patch.object(adapter, "SOURCE", source):
+                with self.assertRaisesRegex(ValueError, "Input checksum changed"):
+                    adapter.load_inputs()
 
-    def test_reference_temperature_is_not_used_to_select_decision(self):
-        root = self.temporary_root()
-        source = root/"data/submission/groups.csv"
-        groups = pd.read_csv(source)
-        groups.loc[0,"reference_atkinson_0.0"] = 12.0
-        groups.to_csv(source,index=False)
-        metadata = root/"data/submission/reference.json"
-        ref = json.loads(metadata.read_text())
-        ref["input_sha256"]["groups.csv"] = hashlib.sha256(source.read_bytes()).hexdigest()
-        metadata.write_text(json.dumps(ref),encoding="utf-8")
-        with patch.object(submission,"ROOT",root):
-            with self.assertRaisesRegex(ValueError,"Decision mismatch"):
-                submission.run(smoke=True)
+    def test_group_memberships_and_cohort_reproduce(self):
+        people, groups, _ = submission.load_inputs()
+        self.assertEqual(len(people), 125)
+        self.assertEqual(len(groups), 2400)
+        self.assertEqual(groups.groupby("group_size").size().tolist(), [300] * 8)
+        self.assertAlmostEqual(people.representative_c.mean(), 23.752)
+        self.assertEqual(rounded_mean(["23", "24"], "1"), 24)
+        self.assertEqual(rounded_mean(["23", "23", "23", "24"], ".1"), 23.3)
 
-    def test_historical_groups_and_observations_are_recomputed(self):
-        people,groups,_ = submission.load_inputs()
-        self.assertEqual(len(people),62)
-        self.assertEqual(len(groups),2400)
-        self.assertEqual(float(people.loc[people.subject==14,"representative_c"].iloc[0]),23.0)
+    def test_smoke_decisions_match_saved_reference(self):
+        with TemporaryDirectory() as directory:
+            result = submission.run(smoke=True, output=Path(directory))
+        self.assertEqual(result["decisions"], 54)
+        self.assertLessEqual(result["max_absolute_reference_difference"]["welfare"], 1e-12)
 
 
-if __name__=="__main__":
+if __name__ == "__main__":
     unittest.main()

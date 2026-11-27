@@ -1,24 +1,30 @@
-"""Deterministic random sampling of synthetic occupant groups."""
-
-from __future__ import annotations
-
-import hashlib
+"""Deterministic synthetic-group sampling for the revised manuscript."""
+from hashlib import sha256
 
 import numpy as np
 
-
-def cell_seed(group_size: int, base_seed: int) -> int:
-    """Derive a stable seed for one group-size cell."""
-    digest = hashlib.sha256(f"{base_seed}:group_size:{group_size}".encode("ascii")).digest()
-    return int.from_bytes(digest[:8], "little")
+from . import settings
 
 
-def sample_groups(
-    subjects: np.ndarray, group_size: int, repetitions: int, base_seed: int
-) -> list[np.ndarray]:
-    """Sample distinct occupants within each group and allow reuse across groups."""
-    subjects = np.asarray(sorted(subjects), dtype=int)
-    if group_size > len(subjects):
-        raise ValueError(f"Group size {group_size} exceeds the cohort size {len(subjects)}")
-    rng = np.random.default_rng(cell_seed(group_size, base_seed))
-    return [rng.choice(subjects, size=group_size, replace=False) for _ in range(repetitions)]
+def group_seed(size, seed=None):
+    key = f"{size}|pooled|annual|0" if seed is None else f"{size}|revision|{seed}"
+    return int(sha256(key.encode()).hexdigest()[:8], 16)
+
+
+def draw_groups(participant_count, smoke=False, seed=None):
+    sizes = settings.SMOKE_GROUP_SIZES if smoke else settings.GROUP_SIZES
+    repetitions = settings.SMOKE_REPETITIONS if smoke else settings.REPETITIONS
+    members = []
+    for size in sizes:
+        rng = np.random.default_rng(group_seed(size, seed))
+        members.extend(rng.choice(participant_count, size, replace=False) for _ in range(repetitions))
+    return members, np.repeat(sizes, repetitions), np.tile(np.arange(repetitions), len(sizes))
+
+
+def heterogeneity_quintiles(sizes, repetitions, heterogeneity):
+    quintiles = np.empty(len(sizes), dtype=int)
+    for size in np.unique(sizes):
+        rows = np.flatnonzero(sizes == size)
+        order = rows[np.lexsort((repetitions[rows], heterogeneity[rows]))]
+        quintiles[order] = 1 + 5 * np.arange(len(rows)) // len(rows)
+    return quintiles

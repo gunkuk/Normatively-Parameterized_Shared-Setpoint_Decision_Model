@@ -1,0 +1,15 @@
+{
+  "status": "PASS",
+  "edition": "BAE-D-26-08813R1, 2026-11-25 resubmission",
+  "participants": 125,
+  "groups": 2400,
+  "decisions": 21600,
+  "max_absolute_reference_difference": {
+    "temperatures": 0.0,
+    "welfare": 0.0,
+    "heterogeneity": 0.0,
+    "tie_count": 0.0
+  },
+  "figures": 11,
+  "supplementary_figures": 1
+}
