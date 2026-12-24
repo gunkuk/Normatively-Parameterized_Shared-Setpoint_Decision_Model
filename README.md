@@ -1,10 +1,22 @@
-# BAE R1 reproduction
+# NPSDM reproducibility package
 
-Reproduction package for *Selecting a shared setpoint in multi-occupant thermal environments: An Atkinson-based framework for adjustable welfare priorities* (BAE-D-26-08813R1, resubmitted 25 November 2026).
+Reproduction package for *Selecting a shared setpoint in multi-occupant thermal environments: An Atkinson-based framework for adjustable welfare priorities*.
+
+- [R2 revision evidence](revision/README.md) provides the corrected PMV analysis, participant bootstrap, full-grid Pareto analysis, cohort and tie-policy sensitivities, and the updated Fig. 7.
+- The R1 reproduction below recreates the submission of 25 November 2026.
+
+```bash
+python -m pip install -r requirements.txt
+python reproduce_r2.py
+```
+
+The public R2 verification checks the archive, regenerates the seven-rule Fig. 7 data and tie-policy trade-offs, and cross-checks a full-grid Pareto example. The [R2 input contract](revision/README.md#authorized-inputs) describes the inputs needed for the complete participant-dependent checks.
+
+## R1 reproduction
 
 The package regenerates 2,400 synthetic occupant groups from the 125-person analytic cohort and evaluates nine decision rules, yielding 21,600 group-level decisions. The full run checks group membership, setpoints, welfare scores, and optimal-tie counts against reference arrays. It also checks Fig. 10b trade-off ratios and the supplementary Table S7 tie summaries at their reported precision.
 
-## Run
+### Run
 
 Use Python 3.10 or later. Run these commands from the extracted directory.
 
@@ -26,7 +38,7 @@ python run_npsdm.py --full
 | Fig. 10 | `pairwise_frontiers.tsv`, `epsilon_frontier.tsv`, `exchange_ratios.tsv` |
 | Tables S2–S7 and Fig. S1 | `sm_*.tsv` |
 
-## Inputs
+### Inputs
 
 `data/submission/observations.csv` provides ordered participant slots, desired-setpoint and filled observations, a no-change response mask, and normalized metabolic rates for the PMV comparator. Participant identities, individual demographics, and physiological traces are outside the package. The reference files hold input and figure checksums, reference results, and aggregate cohort descriptors.
 

@@ -1,0 +1,3 @@
+rule	groups	first_ties	residual_ties	residual_percent_all	residual_percent_initial	changed_temperature	equality_stage_residual_ties	equality_stage_percent_all	equality_stage_percent_initial	equality_stage_percent_after_max_min	changed_between_alternatives
+A0	2400	621	5	0.20833333333333334	0.8051529790660226	557	3	0.125	0.4830917874396135	60.0	3
+coverage	2400	1481	337	14.041666666666666	22.754895340985822	1231	31	1.2916666666666667	2.0931802835921673	9.198813056379821	151

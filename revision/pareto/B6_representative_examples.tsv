@@ -1,0 +1,12 @@
+Case	Desired setpoints (°C)	Frontier grid runs	Any retained ε grid runs	All retained ε grid runs	Frontier temperatures	Distinct optimal sets
+Multiple non-dominated temperatures	22;23;22	22..22.5	0..100;inf	0..100;inf	6	6
+Temperature compatible with multiple ε values	22;23;22	22..22.5	0..100;inf	0..100;inf	6	6
+All ε values retained (any)	22;23;22	22..22.5	0..100;inf	0..100;inf	6	6
+All ε values retained (all)	22;23;22	22..22.5	0..100;inf	0..100;inf	6	6
+No tested ε for at least one frontier temperature	24;25;21	12..15;23..24;31..33	0..100;inf	0..100;inf	63	11
+Exactly one tested ε for at least one frontier temperature	24;25;21	12..15;23..24;31..33	0..100;inf	0..100;inf	63	11
+Equivalent frontier welfare at distinct temperatures	24;25;21	12..15;23..24;31..33	0..100;inf	0..100;inf	63	11
+One non-dominated temperature	25;25;25	25	0..100;inf	0..100;inf	1	1
+At least one ε excluded (all)	28;19;26	12..13;23.5..24.9;27	0..100;inf	0.1..100;inf	27	9
+At least one ε excluded (any)	25;23;23;26	12..17;24.5;32..33	0;31.1..100;inf	31.1..100;inf	63	4
+Disconnected finite-grid compatibility	25;23;23;26	12..17;24.5;32..33	0;31.1..100;inf	31.1..100;inf	63	4

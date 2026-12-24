@@ -1,0 +1,15 @@
+Metric	Unit	Count	Denominator	Percent
+Temperatures with zero ε	Frontier temperature	110271	126599	87.1025837486868
+Temperatures with zero ε	Group with ≥1 such temperature	2211	2400	92.125
+Temperatures with one ε	Frontier temperature	2379	126599	1.8791617627311432
+Temperatures with one ε	Group with ≥1 such temperature	718	2400	29.916666666666668
+Temperatures with multiple ε	Frontier temperature	13949	126599	11.018254488582059
+Temperatures with multiple ε	Group with ≥1 such temperature	2400	2400	100.0
+Temperatures with disconnected grid compatibility	Frontier temperature	1045	126599	0.8254409592492832
+Temperatures with disconnected grid compatibility	Group with ≥1 such temperature	626	2400	26.083333333333332
+Temperatures with disconnected finite-grid compatibility	Frontier temperature	1045	126599	0.8254409592492832
+Temperatures with disconnected finite-grid compatibility	Group with ≥1 such temperature	626	2400	26.083333333333332
+ε sharing optimal sets	Group × ε	2402202	2404800	99.89196606786427
+ε sharing optimal sets	Group with ≥1 such ε	2400	2400	100.0
+ε with multiple optimal temperatures	Group × ε	621	2404800	0.025823353293413173
+ε with multiple optimal temperatures	Group with ≥1 such ε	621	2400	25.875

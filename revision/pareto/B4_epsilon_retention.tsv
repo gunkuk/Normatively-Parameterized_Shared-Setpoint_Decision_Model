@@ -1,0 +1,5 @@
+Domain	Screening	Candidates	Groups	Retained Mean	Retained SD	Retained Minimum	Retained Q1	Retained Median	Retained Q3	Retained Maximum	Mean excluded	Mean retention (%)	All retained (groups)	All retained (%)	Exactly one retained (groups)	Exactly one retained (%)	Multiple retained (groups)	Multiple retained (%)	None retained (groups)	None retained (%)
+Five anchors	Any	5	2400	4.7025	0.8889073715136492	2.0	5.0	5.0	5.0	5.0	0.2975	94.04999999999998	2154	89.75	0	0.0	2400	100.0	0	0.0
+Five anchors	All	5	2400	4.4470833333333335	1.1917598812519337	1.0	4.0	5.0	5.0	5.0	0.5529166666666666	88.94166666666668	1785	74.375	228	9.5	2172	90.5	0	0.0
+Full grid	Any	1002	2400	982.6245833333334	68.833872631881	509.0	1002.0	1002.0	1002.0	1002.0	19.375416666666666	98.0663256819694	2128	88.66666666666667	0	0.0	2400	100.0	0	0.0
+Full grid	All	1002	2400	982.3691666666666	69.01750482759779	508.0	1001.0	1002.0	1002.0	1002.0	19.63083333333333	98.04083499667331	1762	73.41666666666667	0	0.0	2400	100.0	0	0.0
