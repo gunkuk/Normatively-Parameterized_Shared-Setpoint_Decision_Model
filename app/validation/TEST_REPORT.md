@@ -2,6 +2,10 @@
 
 Status: implemented local operator application; numerical/software verification recorded below. This report does not certify field accuracy, comfort improvement, energy savings, formal interval arithmetic, or production security.
 
+## English console verification
+
+The [English console run](https://github.com/gunkuk/Normatively-Parameterized_Shared-Setpoint_Decision_Model/actions/runs/52748816488) passed the backend, build and browser checks. Its six screenshots replace the earlier console captures. The existing logs record earlier runs.
+
 ## Executed checks
 
 | Check | Result | Evidence |
