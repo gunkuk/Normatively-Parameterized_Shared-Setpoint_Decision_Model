@@ -47,6 +47,9 @@ test("Operator journey: zone, approved policy, demo, action, analytics, export",
     page.getByText("Asia/Seoul · DEMO", { exact: true }),
   ).toBeVisible();
   await page.getByRole("button", { name: "선호 추정", exact: true }).click();
+  // The session default is unlimited. Exercise the optional five-minute clock.
+  await expect(page.locator("#budget")).toHaveValue("0");
+  await page.locator("#budget").selectOption("300");
   await page.clock.install();
   await page.getByRole("button", { name: "새 세션 만들기" }).click();
   const clock = page.getByRole("timer", { name: "설문 남은 시간" });
@@ -184,4 +187,16 @@ test.describe("Publication captures at 2x resolution", () => {
     await page.keyboard.press("Escape");
     await page.getByRole("button", { name: "세션 종료", exact: true }).click();
   });
+});
+
+test("Adaptive sessions have no default time limit", async ({ page }) => {
+  await page.goto("/");
+  await page.getByLabel("로컬 접근 토큰").fill(token);
+  await page.getByRole("button", { name: "콘솔 연결" }).click();
+  await page.getByRole("button", { name: "선호 추정", exact: true }).click();
+  await expect(page.locator("#budget")).toHaveValue("0");
+  await page.getByRole("button", { name: "새 세션 만들기" }).click();
+  const clock = page.getByRole("timer", { name: "설문 남은 시간" });
+  await expect(clock).toContainText("무제한");
+  await page.getByRole("button", { name: "세션 종료", exact: true }).click();
 });
