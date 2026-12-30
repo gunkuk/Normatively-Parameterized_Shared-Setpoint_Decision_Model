@@ -115,7 +115,13 @@ def reproduce_private(people, groups, sizes, repetitions, options):
         matches(tradeoffs, table("cohort/atkinson_tradeoff.tsv")[tradeoffs.columns])
     if options.bootstrap_means:
         with np.load(options.bootstrap_means) as archive:
-            saved = archive["welfare"]
+            if "welfare" in archive:
+                saved = archive["welfare"]
+            else:
+                estimates = archive["mean"]
+                np.testing.assert_equal(estimates.shape, (1001, 9, 3))
+                np.testing.assert_allclose(estimates[0], result["values"].mean(axis=0), atol=1e-12, rtol=0)
+                saved = estimates[1:]
         assert saved.shape == (1000, 9, 3) and np.isfinite(saved).all()
         labels = ["PMV", "Threshold Coverage", "Mean", "Median", *RULES[4:]]
         columns = ["Bootstrap_mean", "Bootstrap_SD", "Bootstrap_median", "Lower_95", "Upper_95"]
@@ -138,12 +144,17 @@ def reproduce_private(people, groups, sizes, repetitions, options):
                 sampled = [slots[group] for group in positions]
                 means.append(evaluate(revised, sampled)["values"].mean(axis=0))
             np.testing.assert_allclose(np.mean(means, axis=0), saved[index], rtol=0, atol=1e-12)
+        np.savez_compressed(output / "figS4.npz", welfare=saved)
         interval = np.quantile(saved[:, 8] - saved[:, 4], [.025, .975], axis=0)
         np.testing.assert_allclose(interval, [
             [-0.037400403474699334, 0.10315801180555521, 0.02853257950321999],
             [-0.0259922098101277, 0.13766323888889115, 0.039683671664602994],
         ], rtol=0, atol=1e-12)
-    print("PASS: corrected PMV, Pareto B1–B6 and supplied cohort/bootstrap checks")
+    print("PASS: corrected PMV and Pareto B1–B6")
+    if options.historical_slots or options.screening_observations:
+        print("PASS: all eight cohort conditions")
+    if options.bootstrap_means:
+        print("PASS: 1,000 saved means and three participant resamples replayed")
 
 
 def main():
@@ -161,7 +172,12 @@ def main():
     groups, sizes, repetitions = draw_groups(len(people))
     submission.verify_membership(groups, reference)
     verify_public(people, groups, sizes, repetitions)
-    print("PASS: public R2 archive, Fig. 7 data, public Pareto smoke and tie-policy checks")
+    from operator_example import run
+    thresholds, selected = run()
+    np.testing.assert_allclose(thresholds, [3.40, 1.73], atol=.005, rtol=0)
+    if selected != {2}:
+        raise ValueError("Table S11 rule selection changed")
+    print("PASS: Fig. 11, Table S11, public R2 archive, Fig. 7 data, public Pareto smoke and tie-policy checks")
     if options.render_fig7:
         options.render_fig7.parent.mkdir(parents=True, exist_ok=True)
         fig7.render(table("fig7/figure_data.tsv"), options.render_fig7)

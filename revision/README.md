@@ -1,4 +1,12 @@
-# R2 revision evidence
+# R2 analysis and data access
+
+Use the [manuscript index](../README.md#find-a-result) for final numbering. Archive filenames retain their original analysis numbers. The tie panels correspond to S6 and S9, the successive criteria to S7, and the width ranks to S8. The seed summaries and differences correspond to S4 and Fig. S3. A1 and A2 supply Table S5. B1 supplies Table S10.
+
+## Decision model
+
+Each occupant has utility max(0.001, 1 − |T − d| / W) at setpoint T for desired temperature d and width W = 6 °C. The Atkinson score is the power mean of utilities with exponent 1 − ε. At ε = 1 it is the geometric mean. At infinity it is the minimum. The nine rules include PMV, threshold coverage, mean, median and five Atkinson levels (0, 0.5, 1, 2 and infinity). See the [rule evaluator](../model/npsdm/interpreter.py) and [welfare calculations](../model/npsdm/social.py).
+
+## PMV inputs
 
 The corrected PMV calculation uses female code 0 with −161 kcal/day and male code 1 with +5 kcal/day in the resting energy expenditure equation. Rates are normalized to 1.1 met over the 125 eligible participants before clipping to 0.8–2.0 met. The PMV calculation retains its environment, clothing and air speed inputs. The correction changed 2,101 of the 2,400 PMV setpoints. The other eight rules produced identical decisions and welfare. PMV remained non-dominated in 94 groups among the nine rules and in 75 when compared with all 211 temperature candidates. [Mifflin et al., equations 7–8](https://doi.org/10.1093/ajcn/51.2.241)
 
@@ -42,6 +50,18 @@ python reproduce_r2.py --rates /path/to/r2-met.csv \
 
 - `--rates` accepts the corrected `slot,met` export in the order of the eligible slots. The [metabolic-rate implementation](../model/npsdm/metabolic_rate.py) takes sex code, mass, BMI and age for the original eligible cohort.
 - The optional screening CSV has `slot,reported_c,preference,perceived_c,measured_c` columns with 20 rows per participant. Use missing values for unavailable numeric responses. An authorized `--historical-slots` CSV with a single `slot` column can substitute for the screening observations.
-- The optional Bootstrap NPZ contains the `welfare` array with axes replicate × nine rules × three metrics. Verification replays replicates 0, 499 and 999, and regenerates the A1 mean rows and all A2 summaries from the 1,000 saved means.
+- The optional bootstrap NPZ contains the `welfare` array with axes replicate × nine rules × three metrics. The original estimates.npz layout is also supported. Its mean array starts with the observed 9 × 3 matrix followed by the 1,000 replicate matrices. The program checks the first row against the recomputed observations. Verification replays replicates 0, 499 and 999, and regenerates the A1 mean rows and all A2 summaries from the 1,000 saved means.
 
 The authorized step reruns the corrected primary welfare results and B1–B6. Add the screening input to re-evaluate the eight cohort conditions. Detailed run outputs are written under the Git-ignored `outputs/r2-private/` directory.
+
+### Supplementary calculations
+
+```bash
+python verify_supplement.py --rates /path/to/r2-met.csv
+```
+
+This run uses the corrected rates to regenerate the 2,400 groups, compute the numerical-only sensitivity, test three coverage bands and three utility widths, and repeat the fixed-cohort analysis for seeds 1–20. It checks the numerical data behind Figs. 6, 8 and 9, the tie policies, and the published seed and width summaries. The original Pareto file covers seven rules. The regenerated Fig. S6a adds threshold coverage under two-stage tie-breaking and recomputes all three pairwise frontiers. The other rules use their primary decisions.
+
+Local CSV outputs under `outputs/r2-private/` include Figs. 4–5, the group and quintile summaries for Fig. 7, Fig. 10, Figs. S1–S2 and S6a, and Tables S2–S3. The bootstrap option above supplies Fig. S4 distributions. Keep participant-linked outputs in the study environment. Public files include summary tables for 1,000 replicates. A full replay of the resampling design requires 5,000 group draws of 2,400 groups each. The verification command samples three of the 1,000 replicates for replay.
+
+The original R1 input file is the source of the ordered response slots. Corrected participant-level rates and screening observations are restricted. The PMV code and aggregate evidence are public. Reuse terms are in [LICENSE-DATA](../LICENSE-DATA).

@@ -66,9 +66,9 @@ def cohort_tables(people, observations, historical_slots):
     )
 
 
-def alternative_ties(people, groups, baseline):
+def alternative_ties(people, groups, baseline, *, equality=False):
     values = baseline["values"].copy()
-    counts = {1: [0, 0], 4: [0, 0]}
+    counts = {1: [0, 0, 0], 4: [0, 0, 0]}
     desired = people.representative_c.to_numpy()
     for row, group in enumerate(groups):
         d = desired[group]
@@ -79,10 +79,14 @@ def alternative_ties(people, groups, baseline):
             first = np.flatnonzero(objective >= objective.max() - TOL)
             minimum = utility[first].min(axis=1)
             finalists = first[minimum >= minimum.max() - TOL]
-            values[row, rule] = metrics(utility[tie_choice(d, finalists)])
             counts[rule][0] += len(first) > 1
             counts[rule][1] += len(finalists) > 1
-    return values, counts
+            if equality:
+                scores = metrics(utility[finalists])[:, 2]
+                finalists = finalists[scores >= scores.max() - TOL]
+                counts[rule][2] += len(finalists) > 1
+            values[row, rule] = metrics(utility[tie_choice(d, finalists)])
+    return values, {i: c if equality else c[:2] for i, c in counts.items()}
 
 
 def exchange(values):
