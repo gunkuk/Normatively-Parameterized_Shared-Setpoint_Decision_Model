@@ -40,14 +40,14 @@ The two comparisons in Note S1 illustrate how an operator can identify a policy.
 |---|---|---|
 | Questions | Two published comparisons, then optional practice with synthetic groups | Introductory comparison followed by adaptive questions chosen for expected information gain |
 | Inference | Each selected option must have strictly higher welfare under a shared ε. The example compares five representative rules. | Response likelihood, posterior median, credible sets and deterministic consistency checks |
-| Stopping | Review after the example and select **Continue comparing** to check additional groups. Return to **Edit choices** after a conflict. | Choose a time budget or **무제한** for no time limit. The session can stop when information gain becomes negligible. |
+| Stopping | Review after the example and select **Continue comparing** to check additional groups. Return to **Edit choices** after a conflict. | Choose a time budget or **Unlimited** for no time limit. The session can stop when information gain becomes negligible. |
 | Adoption | Simulates a selection inside the current tab | Supports operator review, approval and recording in the console |
 
 The Fig. 11 demo uses the two groups in Table S11 and the current group in Note S1. Its additional comparisons use synthetic preferences generated in [the example generator](../scripts/operator_example.py). They contribute no observations to the study. The console uses a separate 62-participant scenario bank and can choose a different second question. The posterior depends on the response model and prior. Its credible set and the strict interval in Note S1 answer different questions.
 
 To continue beyond the worked example, select **Continue comparing** after the second response. The offline demo offers up to 128 additional synthetic groups. It selects unused comparisons that split the remaining candidates as evenly as possible. When only one rule remains, extra answers check its consistency. If all five rules are excluded, use **Edit choices** to review the comparisons. No policy is automatically adopted.
 
-In the console, choose **선호 추정 → 무제한** for a session without a time limit. The time budget includes the time spent selecting the next question. You can check intermediate results during an active session. See the [console guide](https://github.com/gunkuk/Normatively-Parameterized_Shared-Setpoint_Decision_Model/tree/codex/npsdm-operator-app/app) for the stopping rule and Bayesian extensions.
+In the console, choose **Elicitation → Unlimited** for a session without a time limit. The time budget includes the time spent selecting the next question. You can check intermediate results during an active session. See the [console guide](https://github.com/gunkuk/Normatively-Parameterized_Shared-Setpoint_Decision_Model/tree/codex/npsdm-operator-app/app) for the stopping rule and Bayesian extensions.
 
 ### What the extra estimates mean
 

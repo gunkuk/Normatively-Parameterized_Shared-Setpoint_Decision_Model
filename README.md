@@ -12,7 +12,7 @@ Open the downloaded HTML file in a browser. Choose **A** for the first group and
 
 The two choices illustrate the calculation. **You can continue comparing groups after the second choice.** Additional responses can narrow the range of policies or reveal inconsistent choices. The [operator console](https://github.com/gunkuk/Normatively-Parameterized_Shared-Setpoint_Decision_Model/tree/codex/npsdm-operator-app/app) supports longer adaptive sessions and Bayesian uncertainty estimates.
 
-For a longer survey, connect to the console, open **선호 추정** and select **무제한** to remove the time limit. After the introductory comparison, the console chooses questions using the responses so far. The console reports a posterior median and credible set. The [guide](results/README.md#operator-choices-in-fig-11-and-table-s11) explains how to interpret these estimates alongside the worked example.
+For a longer survey, connect to the console, open **Elicitation** and select **Unlimited** to remove the time limit. After the introductory comparison, the console chooses questions using the responses so far. The console reports a posterior median and credible set. The [guide](results/README.md#operator-choices-in-fig-11-and-table-s11) explains how to interpret these estimates alongside the worked example.
 
 ## Run the analysis
 
