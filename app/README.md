@@ -4,6 +4,22 @@ A local, browser-based operator console for normatively parameterized shared-tem
 
 The app preserves the historical research implementation. It uses the frozen 62-person / 2,400-resampled-group source but its own 12–33°C decision domain. These groups are not independent external observations. Real building operation and physical actuation are not validated by the research dataset.
 
+## The worked example and adaptive sessions
+
+**The two choices in Fig. 11 are an illustration. Operators can answer many more questions.** Start with the [interactive page](frontend/public/fig11.html) or open `/fig11.html` from the login screen. It runs locally without a token. The interface uses the two comparisons in Table S11, with an optional bank of 128 synthetic practice groups. Choose A at 22 °C and then B at 23 °C to recover ε = 2 and 23.6 °C. The **Adopt policy** button records the selection in the current tab only.
+
+For repeated elicitation, sign in and open **선호 추정**. The default **무제한** setting removes the session clock. Time budgets of 5, 10 and 30 minutes include computation time. The first comparison is fixed. The console chooses subsequent comparisons by expected information gain from the responses so far. A session can end when the next comparison offers negligible information. You can review intermediate results. The second comparison can differ from Table S11.
+
+| Component | Purpose |
+|---|---|
+| Five representative policies | The demo keeps every rule that strictly favors each selected option. A unique compatible rule gives a recommendation. Conflicts can be reviewed and choices edited. |
+| Adaptive selection | The console updates the choice model and prioritizes questions expected to reduce uncertainty. Skipped questions carry no preference information. |
+| Bayesian inference | The posterior median and credible set summarize uncertainty conditional on the prior and response model. The strict consistency interval follows from the choices and the exact welfare inequalities. |
+| Context and sensitivity | The console checks consistency across contexts and reports sensitivity to priors, choice noise and numerical resolution. |
+| Operations | Review, approval and audit records belong to the console. The offline example runs independently of those records. |
+
+The standalone page is generated from the [manuscript model](https://github.com/gunkuk/Normatively-Parameterized_Shared-Setpoint_Decision_Model/blob/main/scripts/operator_example.py). The adaptive console retains its separate 62-participant, 2,400-group bank for operational experiments. The [manuscript repository](https://github.com/gunkuk/Normatively-Parameterized_Shared-Setpoint_Decision_Model/tree/main) supplies the 125-participant analyses. Results from the practice groups and console sessions are excluded from the paper's reported comparisons.
+
 ## Run locally
 
 Prerequisites: Docker Desktop running with Linux containers and Docker Compose; Python is needed only for the one-time local secret generator. From the repository root:
@@ -34,6 +50,12 @@ Atkinson welfare is evaluated from the entire positive individual utility vector
 Strict consistency uses exponential-polynomial root isolation, recursive monotone partitions and a dominant-tail bound. Endpoints and intersections remain numerical approximations, with tolerance diagnostics. This is not a formal interval-arithmetic proof. Fixed-policy regret partitions the continuous epsilon axis by upper-envelope temperature crossings, reports open minimizer regions and isolated minimizers, and evaluates exact decision endpoints. It is a model-conditional numerical global search, not an empirically optimal building controller.
 
 Operational tie rule: maximum Atkinson welfare → Pareto-nondominated efficiency/equity → maximum equality → nearest 23°C → seeded residual random tie. This rule also applies inside regret evaluation. Question selection retains its own stable-ID maximum-EIG rule.
+
+## Figure checks
+
+The [browser test](frontend/tests/fig11.spec.ts) exercises the example before login, repeated comparisons, and conflicting choices. The [model test](backend/tests/test_fig11.py) checks the five reported setpoints and 12 successive decisions with the adaptive engine. The reduced test bank contains eight candidate groups and uses the full temperature grid.
+
+The two choices yield a strict interval of roughly 1.73 < ε < 3.40 when the operator always selects the option with higher welfare. In contrast, the console treats responses as probabilistic. Its default 95% Bayesian credible set can be wider, disjoint or sensitive to priors and the response model. More questions can improve precision. Contradictory responses or limited variation in the scenarios can leave substantial uncertainty.
 
 ## Development and tests
 

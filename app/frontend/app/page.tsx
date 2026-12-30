@@ -83,7 +83,7 @@ export default function Home() {
   const [history, setHistory] = useState<Json[]>([]);
   const [report, setReport] = useState<Json | null>(null);
   const [settings, setSettings] = useState<Json | null>(null);
-  const [budget, setBudget] = useState("300");
+  const [budget, setBudget] = useState("0");
   const [now, setNow] = useState(() => Date.now());
   const [period, setPeriod] = useState("daily");
   const [weightMode, setWeightMode] = useState("uniform_grid");
@@ -245,6 +245,14 @@ export default function Home() {
       <main className="login card">
         <div className="eyebrow">NORMATIVE DECISION SUPPORT</div>
         <h1>NPSDM Console</h1>
+        <a className="paper-link" href="/fig11.html" target="_blank" rel="noreferrer">
+          Fig. 11 · 논문 예시 열기 ↗
+        </a>
+        <p className="muted">
+            논문의 두 선택은 계산 과정을 설명하는 예시입니다. 두 번째 응답 뒤
+            Continue comparing을 누르면 더 비교할 수 있습니다. 응답에 따라 다음 질문을
+            고르는 설문은 콘솔에 연결한 뒤 선호 추정에서 시작하세요.
+          </p>
         <p>공유 온도 결정의 근거와 운용 이력을 한곳에서 관리합니다.</p>
         <label htmlFor="access">로컬 접근 토큰</label>
         <input
@@ -299,6 +307,9 @@ export default function Home() {
           <div>
             <div className="eyebrow">SHARED SETPOINT DECISION MODEL</div>
             <h1>{tab}</h1>
+              <a className="paper-link" href="/fig11.html" target="_blank" rel="noreferrer">
+                Fig. 11 · 논문 예시 열기 ↗
+              </a>
           </div>
           <div>
             <span className={`badge ${mode === "DEMO" ? "demo" : ""}`}>
@@ -582,16 +593,23 @@ export default function Home() {
               </p>
               <div className="grid">
                 <div>
+                  <p className="muted" id="choice-guide">
+                    논문의 두 질문은 예시입니다. 여기서는 응답에 따라 다음 비교를
+                    고릅니다. 여러 번 선택하면 선호 범위를 더 좁히거나 선택 간
+                    충돌을 확인할 수 있습니다. ‘무제한’은 시간 제한을 해제합니다.
+                    추가 정보가 거의 없으면 질문이 종료됩니다.
+                  </p>
                   <label htmlFor="budget">설문 시간 예산</label>
                   <select
                     id="budget"
+                    aria-describedby="choice-guide"
                     value={budget}
                     onChange={(e) => setBudget(e.target.value)}
                   >
+                    <option value="0">무제한</option>
                     <option value="300">5분</option>
                     <option value="600">10분</option>
                     <option value="1800">30분</option>
-                    <option value="0">무제한</option>
                   </select>
                   <div className="actions">
                     <Button
@@ -751,7 +769,12 @@ export default function Home() {
             )}
             {result && (
               <>
-                <ResultFigure result={result} count={result.response_count} />
+                <p className="muted">
+                    현재 결과는 누적 응답을 이용한 베이지안 추정입니다. 필요한 경우
+                    설문으로 돌아가 비교를 더 진행할 수 있습니다. 논문 예시는
+                    두 선택에 모두 부합하는 대표 정책을 확인합니다.
+                  </p>
+                  <ResultFigure result={result} count={result.response_count} />
                 <section className="card">
                   <h2>{result.stage} · 공통 ε 비교 기준</h2>
                   <Detail data={result.common} />
