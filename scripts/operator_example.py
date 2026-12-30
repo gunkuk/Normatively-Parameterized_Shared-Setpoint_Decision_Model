@@ -5,7 +5,7 @@ import sys
 
 import numpy as np
 
-sys.path.insert(0, str(Path(__file__).resolve().parent / "model"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from npsdm.rules import GRID, TOL
 from npsdm.social import welfare, metrics
 from npsdm.utility import thermal_utility

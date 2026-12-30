@@ -5,7 +5,7 @@ import unittest
 
 import numpy as np
 
-from operator_example import run, CURRENT, GRID, thermal_utility, welfare, metrics
+from scripts.operator_example import run, CURRENT, GRID, thermal_utility, welfare, metrics
 
 
 class OperatorExample(unittest.TestCase):

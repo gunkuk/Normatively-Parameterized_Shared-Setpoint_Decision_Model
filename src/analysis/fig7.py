@@ -1,4 +1,4 @@
-"""Generate the seven-rule R2 group-characteristics figure from table A3."""
+"""Generate the seven-rule group-characteristics figure from table A3."""
 from pathlib import Path
 
 import pandas as pd

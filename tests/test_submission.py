@@ -1,4 +1,4 @@
-"""Regression checks for the revised manuscript inputs and model."""
+"""Regression checks for the manuscript inputs and model."""
 from pathlib import Path
 from shutil import copytree
 import sys
@@ -6,7 +6,7 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "model"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from npsdm import adapter, submission
 from npsdm.desired_setpoint import rounded_mean
@@ -15,7 +15,7 @@ from npsdm.desired_setpoint import rounded_mean
 class SubmissionTests(unittest.TestCase):
     def test_input_hash_rejects_change(self):
         with TemporaryDirectory() as directory:
-            source = Path(directory) / "submission"
+            source = Path(directory) / "inputs"
             copytree(adapter.SOURCE, source)
             path = source / "observations.csv"
             path.write_bytes(path.read_bytes() + b"\n")

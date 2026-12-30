@@ -1,5 +1,5 @@
 {
-  "edition": "BAE-D-26-08813R1, 2026-11-25 resubmission",
+  "edition": "Fixed regression inputs",
   "input_sha256": {
     "observations.csv": "b42f9f17aa16f79e71af93e1c9821d33406993869066806603e28fae6cc15f44",
     "reference.npz": "c163644b4291ddbccc3e6e84ea76693daa3a527ca05e7540428fbdd0c1ea374e"

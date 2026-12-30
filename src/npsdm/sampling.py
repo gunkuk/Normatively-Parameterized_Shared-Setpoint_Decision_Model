@@ -1,4 +1,4 @@
-"""Deterministic synthetic-group sampling for the revised manuscript."""
+"""Deterministic synthetic-group sampling for the manuscript."""
 from hashlib import sha256
 
 import numpy as np

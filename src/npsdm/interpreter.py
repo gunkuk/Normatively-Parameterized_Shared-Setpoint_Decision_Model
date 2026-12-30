@@ -1,4 +1,4 @@
-"""Recalculate the revised manuscript's group decisions and welfare outcomes."""
+"""Recalculate the manuscript's group decisions and welfare outcomes."""
 import numpy as np
 
 from . import settings

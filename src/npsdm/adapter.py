@@ -1,4 +1,4 @@
-"""Inputs for the 125-participant revised manuscript."""
+"""Inputs for the 125-participant manuscript."""
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -9,7 +9,7 @@ import pandas as pd
 from .desired_setpoint import rounded_mean
 
 ROOT = Path(__file__).resolve().parents[2]
-SOURCE = ROOT / "data/submission"
+SOURCE = ROOT / "data/inputs"
 
 
 def checksum(path):

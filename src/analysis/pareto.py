@@ -1,4 +1,4 @@
-"""Full-grid Pareto membership and optimal sets for the R2 epsilon grid."""
+"""Full-grid Pareto membership and optimal sets for the epsilon grid."""
 import numpy as np
 
 from npsdm import submission

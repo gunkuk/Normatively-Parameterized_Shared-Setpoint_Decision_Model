@@ -20,5 +20,5 @@ jobs:
           python-version: "3.11"
       - run: python -m pip install -r requirements.txt
       - run: python -m unittest discover -s tests -v
-      - run: python run_npsdm.py --full
-      - run: python reproduce_r2.py
+      - run: python tests/check_reference.py --full
+      - run: python reproduce.py

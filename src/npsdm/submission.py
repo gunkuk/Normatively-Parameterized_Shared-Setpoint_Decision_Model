@@ -1,4 +1,4 @@
-"""Generate numerical tables and figure inputs for the revised manuscript."""
+"""Generate numerical tables and figure inputs for the manuscript."""
 from hashlib import sha256
 import json
 from shutil import copyfile
@@ -14,7 +14,7 @@ from .utility import thermal_utility as utility
 from . import settings
 from .sampling import draw_groups, group_seed, heterogeneity_quintiles
 
-FIGURES = ROOT / "figures"
+FIGURES = ROOT / "tests/fixtures/figures"
 MAIN_FIGURES = tuple(f"Fig.{i}.png" for i in range(1, 12))
 SUPPLEMENTARY_FIGURES = ("SM Fig.1.png",)
 
@@ -239,19 +239,19 @@ def supplementary_tables(people, members, sizes, primary, reference):
     reported = by_parity[by_parity.rule.isin(["coverage", "A0"])].drop(columns=["rule", "parity", "groups"])
     np.testing.assert_array_equal(reported.round(2), reference["supplementary"]["ties_by_parity_rounded"])
     return {
-        "sm_2_coverage_sensitivity": pd.DataFrame(bands, columns=["half_width_c", *METRICS, "tied_groups"]),
-        "sm_3_sampling_seeds": pd.DataFrame(
+        "Table_S02_coverage_sensitivity": pd.DataFrame(bands, columns=["half_width_c", *METRICS, "tied_groups"]),
+        "Table_S03_sampling_seeds": pd.DataFrame(
             [(n, settings.REPETITIONS, group_seed(n)) for n in settings.GROUP_SIZES],
             columns=["group_size", "groups", "seed"],
         ),
-        "sm_4_width_rankings": pd.DataFrame(ranks, columns=["width_c", "rule", *METRICS]),
-        "sm_5_seed_variability": pd.DataFrame([
+        "Table_S08_width_rankings": pd.DataFrame(ranks, columns=["width_c", "rule", *METRICS]),
+        "Table_S04_seed_variability": pd.DataFrame([
             (rule, metric, replicas[:, r, m].mean(), replicas[:, r, m].std(ddof=1))
             for r, rule in enumerate(RULES) for m, metric in enumerate(METRICS)
         ], columns=["rule", "metric", "mean", "sample_sd"]),
-        "sm_6_tie_ranges": tie_table(primary, slice(None)),
-        "sm_7_tie_ranges_by_parity": by_parity,
-        "sm_fig_1_seed_differences": pd.DataFrame([
+        "Table_S06_tie_ranges": tie_table(primary, slice(None)),
+        "Table_S09_tie_ranges_by_parity": by_parity,
+        "Fig_S03_seed_differences": pd.DataFrame([
             (seed + 1, rule, *seed_delta[seed, k])
             for seed in range(20) for k, rule in enumerate(RULES)
         ], columns=["seed", "rule", *METRICS]),
@@ -276,7 +276,7 @@ def run(smoke=False, output=None):
             validation[key] = float(np.abs(actual - target).max())
     if not smoke:
         verify_membership(members, reference)
-    folder = output or ROOT / "outputs" / ("smoke" if smoke else "results")
+    folder = output or ROOT / "outputs/reference" / ("smoke" if smoke else "results")
     folder.mkdir(parents=True, exist_ok=True)
     quintiles = heterogeneity_quintiles(sizes, repetitions, result["H"])
     pareto = non_dominated(result["values"])

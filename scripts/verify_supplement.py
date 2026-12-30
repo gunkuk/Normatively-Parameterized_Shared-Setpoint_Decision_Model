@@ -1,9 +1,12 @@
-"""Recalculate R2 figure data and supplementary sensitivity analyses."""
+"""Recalculate figure data and supplementary sensitivity analyses."""
 import argparse
 from pathlib import Path
 
-from reproduce_r2 import submission, draw_groups, evaluate, load_rates, table
-from revision_code.supplement import verify
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from reproduce import submission, draw_groups, evaluate, load_rates, table
+from analysis.supplement import verify
 
 
 def main():

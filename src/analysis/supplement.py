@@ -1,4 +1,4 @@
-"""Recompute the R2 sensitivity tables and the data behind Figs. S3 and S5."""
+"""Recompute the sensitivity tables and the data behind Figs. S3 and S5."""
 from pathlib import Path
 
 import numpy as np
@@ -6,7 +6,7 @@ import pandas as pd
 from npsdm import submission
 from npsdm.adapter import SOURCE
 from npsdm.sampling import heterogeneity_quintiles
-from revision_code import sensitivity
+from analysis import sensitivity
 
 from npsdm.interpreter import METRICS, RULES, evaluate
 from npsdm.sampling import draw_groups, group_seed
@@ -14,10 +14,10 @@ from npsdm.rules import TOL
 
 
 def verify(people, groups, sizes, repetitions, result, table):
-    output = Path(__file__).resolve().parents[1] / "outputs/r2-private"
+    output = Path(__file__).resolve().parents[2] / "outputs/authorized"
     output.mkdir(exist_ok=True, parents=True)
     people.representative_c.value_counts().sort_index().to_csv(output / "fig4.csv")
-    np.testing.assert_allclose(submission.rule_table(result).iloc[:, 2:], table("pmv/fig6_overall.tsv").iloc[:, 2:], atol=1e-12, rtol=0)
+    np.testing.assert_allclose(submission.rule_table(result).iloc[:, 2:], table("manuscript/Fig_06_welfare.tsv").iloc[:, 2:], atol=1e-12, rtol=0)
     observations = pd.read_csv(SOURCE / "observations.csv", keep_default_na=False).set_index("slot")
     responses = observations.loc[people.subject, "reported_c"]
     desired = np.array([sensitivity.representative([float(x) for x in row.split(";") if x != "NA"], "mean_rounded")
@@ -34,34 +34,34 @@ def verify(people, groups, sizes, repetitions, result, table):
     np.testing.assert_allclose(np.quantile(numerical["values"][:, 1:, 1], .75, axis=0), 2 / 3)
     print("PASS: numerical-only equity quartiles", flush=True)
     assignment, frontier, exchange = submission.epsilon_tables(people, groups, result)
-    np.testing.assert_allclose(assignment, table("pmv/fig8_epsilon_assignment.tsv"), atol=1e-12, rtol=0)
+    np.testing.assert_allclose(assignment, table("manuscript/Fig_08_epsilon.tsv"), atol=1e-12, rtol=0)
     quintiles = heterogeneity_quintiles(sizes, repetitions, result["H"])
     strata = submission.stratified_tables(sizes, quintiles, result, submission.non_dominated(result["values"]))
     for key in ("group_size", "heterogeneity_quintile"):
         strata[key].drop(columns="mean_8_rule_gap").to_csv(output / f"strata_{key}.csv", index=False)
-    desired_figure = table("fig7/figure_data.tsv")
+    desired_figure = table("manuscript/Fig_07_series.tsv")
     for row in desired_figure.itertuples():
         subset = result["values"][(sizes if row.axis == "N" else quintiles) == row.level, 2:, METRICS.index(row.metric.lower())]
         value = np.ptp(subset, axis=1).mean() if row.series == "Range 7" else subset[:, RULES[2:].index(row.series.lower() if row.series in ("Mean", "Median") else row.series)].mean()
         np.testing.assert_allclose(value, row.value, atol=1e-12, rtol=0)
     cells = strata["group_characteristics_and_nondominance"]
-    np.testing.assert_allclose(cells, table("pmv/fig9_cells.tsv"), atol=1e-12, rtol=0)
+    np.testing.assert_allclose(cells, table("manuscript/Fig_09_group_cells.tsv"), atol=1e-12, rtol=0)
     cells.iloc[:, :4].to_csv(output / "fig5.csv", index=False)
     frontier.to_csv(output / "fig10a.csv", index=False)
     exchange.to_csv(output / "fig10b.csv", index=False)
     print("PASS: Figs. 6–9", flush=True)
     for panel, mask in (("all", sizes > 0), ("odd", sizes % 2 == 1), ("even", sizes % 2 == 0)):
         ties = submission.tie_table(result, mask)
-        published = table("ties/tables_S6_S7.tsv").query("panel == @panel").dropna(subset=["tied_groups"])
+        published = table("supplementary/Tables_S06_S09_ties.tsv").query("panel == @panel").dropna(subset=["tied_groups"])
         np.testing.assert_allclose(ties.set_index("rule").loc[published.rule].to_numpy(),
                                    published.iloc[:, 3:].to_numpy(), atol=1e-12, rtol=0)
     second, _ = sensitivity.alternative_ties(people, groups, result)
     third, counts = sensitivity.alternative_ties(people, groups, result, equality=True)
-    for row in table("ties/tie_frequency.tsv").itertuples():
+    for row in table("supplementary/Table_S07_tie_breaking.tsv").itertuples():
         np.testing.assert_equal(counts[RULES.index(row.rule)], [row.first_ties, row.residual_ties, row.equality_stage_residual_ties])
-    summary = table("ties/fig6_summary.tsv")
-    ratios = table("ties/fig10b_exchange.tsv")
-    points = table("ties/fig10a_frontiers.tsv")
+    summary = table("supplementary/Fig_S05_welfare.tsv")
+    ratios = table("manuscript/Fig_10b_ratios.tsv")
+    points = table("manuscript/Fig_10a_frontiers.tsv")
     frontiers = []
     policies = ("random", "max_min_then_random", "max_min_equality_then_random")
     for policy, scores in zip(policies, (result["values"], second, third), strict=True):
@@ -97,7 +97,7 @@ def verify(people, groups, sizes, repetitions, result, table):
     pd.DataFrame(seeds, columns=["size", "groups", "seed"]).to_csv(output / "S3.csv", index=False)
     print("PASS: S2 and S3 data exported", flush=True)
 
-    ranks = table("pmv/sm4_width_ranks.tsv")
+    ranks = table("supplementary/Table_S08_width_ranks.tsv")
     for width in (4, 6, 8):
         means = primary if width == 6 else evaluate(people, groups, width=width)["values"].mean(axis=0)
         diff = means[:, None, :] - means[None, :, :]
@@ -108,8 +108,8 @@ def verify(people, groups, sizes, repetitions, result, table):
     for seed in range(1, 21):
         members, _, _ = draw_groups(len(people), seed=seed)
         replicas.append(evaluate(people, members)["values"].mean(axis=0))
-    expected = table("pmv/sm5_seed_variability.tsv")
-    differences = table("pmv/sm_fig1_seed_differences.tsv")
+    expected = table("supplementary/Table_S04_seed_variability.tsv")
+    differences = table("supplementary/Fig_S03_seed_differences.tsv")
     np.testing.assert_allclose(np.mean(replicas, axis=0).ravel(), expected["mean"], atol=1e-12, rtol=0)
     np.testing.assert_allclose(np.std(replicas, axis=0, ddof=1).ravel(), expected.sample_sd, atol=1e-12, rtol=0)
     np.testing.assert_allclose((replicas - primary).reshape(-1, 3), differences[list(METRICS)], atol=1e-12, rtol=0)

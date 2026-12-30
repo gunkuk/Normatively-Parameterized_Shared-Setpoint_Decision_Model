@@ -92,7 +92,7 @@ def publish(here, membership, groups, desired, result, data, grid, eps, anchors,
                                   *value, *better, *diff])
     b1_columns = ["Rule", "Nine-rule groups", "Nine-rule (%)", "Full-grid groups", "Full-grid (%)",
                   "Decrease (groups)", "Decrease (percentage points)"]
-    save(pd.DataFrame(b1, columns=b1_columns), tables / "B1_rule_vs_grid_pareto.tsv")
+    save(pd.DataFrame(b1, columns=b1_columns), tables / "Table_S10_pareto.tsv")
     rule_columns = ["Group ID", "Rule", "Selected (°C)", *METRICS, "On grid", "Nine-rule ND", "Full-grid ND"]
     save(pd.DataFrame(rules, columns=rule_columns), detail / "rule_outputs.tsv")
     save(pd.DataFrame(witnesses, columns=["Group ID", "Group size", "Desired setpoints (°C)", "Rule",
@@ -190,7 +190,7 @@ def publish(here, membership, groups, desired, result, data, grid, eps, anchors,
     for label, mask in strata.items():
         for metric in frontier_columns[1:-1]:
             b2.append(dict(Stratum=label, Statistic=metric, Groups=int(mask.sum()), **describe(fd.loc[mask, metric])))
-    save(b2, tables / "B2_frontier_characteristics.tsv")
+    save(b2, tables / "frontier_characteristics.tsv")
     distributions = []
     for metric in [*frontier_columns[1:], *mapping_columns[1:]]:
         source = fd if metric in fd else mp
@@ -210,7 +210,7 @@ def publish(here, membership, groups, desired, result, data, grid, eps, anchors,
         b3.extend([[metric, "Group × ε", total, ng*len(eps), percentage(total, ng*len(eps))],
                    [metric, "Group with ≥1 such ε", group, ng, percentage(group, ng)]])
     save(pd.DataFrame(b3, columns=["Metric", "Unit", "Count", "Denominator", "Percent"]),
-         tables / "B3_temperature_epsilon_mapping.tsv")
+         tables / "temperature_epsilon_mapping.tsv")
 
     b4, retention_groups = [], pd.DataFrame({"Group ID": ids})
     for scope, indices in (("Five anchors", anchors), ("Full grid", np.arange(len(eps)))):
@@ -226,16 +226,16 @@ def publish(here, membership, groups, desired, result, data, grid, eps, anchors,
                 row[f"{outcome} (groups)"] = int(category.sum())
                 row[f"{outcome} (%)"] = percentage(category.sum(), ng)
             b4.append(row)
-    save(b4, tables / "B4_epsilon_retention.tsv")
+    save(b4, tables / "epsilon_retention.tsv")
     save(retention_groups, detail / "retention_by_group.tsv")
     b5 = [{"ε": "inf" if np.isinf(x) else f"{x:g}", "Anchor": j in anchors,
            "Any (groups)": int(a), "Any (%)": percentage(a, ng),
            "All (groups)": int(b), "All (%)": percentage(b, ng)}
           for j, (x, a, b) in enumerate(zip(eps, retain_any.sum(0), retain_all.sum(0)))]
-    save(b5, tables / "B5_epsilon_specific_membership.tsv")
+    save(b5, tables / "epsilon_specific_membership.tsv")
     save(pd.DataFrame(epsilon_optima, columns=["Case", "Group ID", "Desired setpoints (°C)", "Frontier grid runs",
          "Any retained ε grid runs", "All retained ε grid runs", "Frontier temperatures", "Distinct optimal sets"]),
-         tables / "B6_representative_examples.tsv")
+         tables / "representative_examples.tsv")
 
     with (detail / "group_grid_and_optima.npz").open("wb") as stream:
         np.savez_compressed(stream, group_id=np.array(ids), temperatures_C=grid, epsilon=eps,
