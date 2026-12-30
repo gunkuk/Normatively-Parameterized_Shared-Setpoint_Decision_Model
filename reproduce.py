@@ -176,6 +176,10 @@ def main():
     groups, sizes, repetitions = draw_groups(len(people))
     submission.verify_membership(groups, reference)
     verify_public(people, groups, sizes, repetitions)
+    from scripts.operator_example import render_demo
+    page = ARCHIVE / "manuscript/Fig_11.html"
+    if page.read_text(encoding="utf-8") != render_demo():
+        raise ValueError("Fig. 11 is stale. Regenerate it with scripts/operator_example.py --html.")
     from scripts.operator_example import run
     thresholds, selected = run()
     np.testing.assert_allclose(thresholds, [3.40, 1.73], atol=.005, rtol=0)

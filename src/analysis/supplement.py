@@ -73,11 +73,17 @@ def verify(people, groups, sizes, repetitions, result, table):
             xy = scores.mean(axis=0)[2:, [METRICS.index(x), METRICS.index(y)]]
             np.testing.assert_allclose(xy, rows[["x", "y"]], atol=1e-12, rtol=0)
             np.testing.assert_array_equal(submission.non_dominated(xy), rows.nondominated)
-            if policy == "max_min_then_random":
+            if policy in policies[1:]:
                 plot = scores.mean(axis=0)[1:, [METRICS.index(x), METRICS.index(y)]]
-                frontiers.extend((x, y, rule, *pair, flag) for rule, pair, flag in
+                frontiers.extend((policy, x, y, rule, *pair, flag) for rule, pair, flag in
                                  zip(RULES[1:], plot, submission.non_dominated(plot)))
-    panel = pd.DataFrame(frontiers, columns=points.columns[1:])
+    complete = pd.DataFrame(frontiers, columns=points.columns)
+    columns = ["policy", "x_metric", "y_metric", "rule"]
+    expected = table("supplementary/Fig_S06a_frontiers.tsv")
+    pd.testing.assert_frame_equal(complete.sort_values(columns).reset_index(drop=True),
+                                  expected.sort_values(columns).reset_index(drop=True),
+                                  atol=1e-12, rtol=0, check_dtype=False)
+    panel = complete.loc[complete.policy == policies[1]].drop(columns="policy")
     coverage = panel[panel.rule == "coverage"]
     pairs = set(zip(coverage.loc[coverage.nondominated, "x_metric"], coverage.loc[coverage.nondominated, "y_metric"]))
     if pairs != {("efficiency", "equity"), ("efficiency", "equality")}:
@@ -92,9 +98,13 @@ def verify(people, groups, sizes, repetitions, result, table):
         count = (run["tie_count"][:, 1] > 1).sum()
         bands.append([band, *scores, count])
     pd.DataFrame(bands, columns=["band", *METRICS, "ties"]).to_csv(output / "S2.csv", index=False)
+    pd.testing.assert_frame_equal(pd.read_csv(output / "S2.csv"), table("supplementary/Table_S02_threshold_coverage.tsv"),
+                                  atol=1e-12, rtol=0, check_dtype=False)
     np.testing.assert_array_equal(np.round(bands, 3), [[1,.784,.491,.887,1088], [2,.775,.540,.903,1481], [3,.753,.542,.899,2043]])
     seeds = [(size, int((sizes == size).sum()), group_seed(size)) for size in np.unique(sizes)]
     pd.DataFrame(seeds, columns=["size", "groups", "seed"]).to_csv(output / "S3.csv", index=False)
+    pd.testing.assert_frame_equal(pd.read_csv(output / "S3.csv"), table("supplementary/Table_S03_group_seeds.tsv"),
+                                  atol=1e-12, rtol=0, check_dtype=False)
     print("PASS: S2 and S3 data exported", flush=True)
 
     ranks = table("supplementary/Table_S08_width_ranks.tsv")

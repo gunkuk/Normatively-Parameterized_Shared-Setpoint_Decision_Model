@@ -14,9 +14,9 @@ from .utility import thermal_utility as utility
 from . import settings
 from .sampling import draw_groups, group_seed, heterogeneity_quintiles
 
-FIGURES = ROOT / "tests/fixtures/figures"
+FIGURES = ROOT / "results"
 MAIN_FIGURES = tuple(f"Fig.{i}.png" for i in range(1, 12))
-SUPPLEMENTARY_FIGURES = ("SM Fig.1.png",)
+SUPPLEMENTARY_FIGURES = tuple(f"Fig_S{i:02}.png" for i in range(1, 7))
 
 
 def load_inputs():
@@ -42,8 +42,9 @@ def figure_paths(reference):
     names = MAIN_FIGURES + SUPPLEMENTARY_FIGURES
     hashes = reference["figure_sha256"]
     if set(hashes) != set(names):
-        raise ValueError("The revised figure manifest is incomplete")
-    paths = [FIGURES / name for name in names]
+        raise ValueError("The figure manifest is incomplete")
+    paths = [FIGURES / "manuscript" / name for name in MAIN_FIGURES]
+    paths.extend(FIGURES / "supplementary" / name for name in SUPPLEMENTARY_FIGURES)
     for path in paths:
         if checksum(path) != hashes[path.name]:
             raise ValueError(f"Figure checksum changed: {path.name}")
