@@ -36,5 +36,18 @@ jobs:
           done
           exit 1
       - run: npm run test:e2e --prefix app/frontend
+      - name: Save English console screenshots
+        uses: actions/upload-artifact@v4
+        with:
+          name: operator-ui-en
+          path: |
+            app/validation/OPERATION.png
+            app/validation/ELICITATION.png
+            app/validation/OVERVIEW_V2.png
+            app/validation/QUESTION_V2.png
+            app/validation/FIGURE_QUESTION.png
+            app/validation/FIGURE_RESULT.png
+          if-no-files-found: error
+          retention-days: 5
       - if: always() && hashFiles('app/.env') != ''
         run: docker compose -f app/docker-compose.yml --env-file app/.env down

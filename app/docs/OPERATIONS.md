@@ -11,4 +11,4 @@ Actual deployment needs site authorization, consent/retention policy, identity p
 
 ## Running an example in the console
 
-Open 운영 → 사람·희망 온도 등록 → 예시 정책 승인 후 DEMO 실행 as Admin. The console creates a demo zone, approves an example common policy (ε=1), generates simulated occupancy/preferences/environment, and opens the calculated recommendation. The same shortcut is available under 온도 권고. With an already approved policy, select its zone and DEMO, generate synthetic observations and calculate the recommendation. The simulation reports generated indoor temperature separately from the recommended setpoint.
+As an Admin, open Operations → Occupancy & preferences → Approve sample policy and run demo. The console creates a demo zone, approves an example common policy (ε=1), generates simulated occupancy/preferences/environment, and opens the calculated recommendation. The same shortcut is available under Setpoint recommendations. With an already approved policy, select its zone and DEMO, generate synthetic observations and calculate the recommendation. The simulation reports generated indoor temperature separately from the recommended setpoint.

@@ -1,6 +1,4 @@
 import type { Metadata } from "next";
-import "@fontsource/noto-sans-kr/400.css";
-import "@fontsource/noto-sans-kr/700.css";
 import "./globals.css";
 export const metadata: Metadata = {
   title: "NPSDM · Operator Console",
@@ -10,7 +8,7 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="ko">
+    <html lang="en">
       <body>{children}</body>
     </html>
   );

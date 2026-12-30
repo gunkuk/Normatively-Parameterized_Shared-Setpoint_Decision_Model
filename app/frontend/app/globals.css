@@ -181,7 +181,7 @@
   --paper: #f3f5f5;
   --line: #d7e0e2;
   --accent: #086b62;
-  font-family: "Times New Roman", "Noto Sans KR";
+  font-family: "Times New Roman", serif;
   color: var(--ink);
   background: var(--paper);
 }
@@ -388,7 +388,7 @@ textarea {
 }
 textarea {
   min-height: 150px;
-  font-family: "Times New Roman", "Noto Sans KR";
+  font-family: "Times New Roman", serif;
   font-size: 12px;
 }
 .error {

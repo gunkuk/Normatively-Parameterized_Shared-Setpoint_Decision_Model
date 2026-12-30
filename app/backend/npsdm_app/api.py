@@ -300,7 +300,7 @@ def answer(sid: str, body: Answer, user=Depends(actor)):
                 )
             return {"status": "ALREADY_RECORDED", "trial": previous[0]}
         if s["status"] == "TIME_BUDGET_ENDED" or time_budget_ended(s):
-            raise HTTPException(409, "설문 시간이 끝났습니다. 이전 응답은 보존됩니다.")
+            raise HTTPException(409, "The survey time limit has expired. Your previous answers are saved.")
         q = s.get("question")
         if s["status"] != "READY" or not q or q["id"] != body.question_id:
             raise HTTPException(409, "Question is stale or not ready")

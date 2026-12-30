@@ -10,7 +10,7 @@ The paper uses two choices to illustrate a decision. Operators can make more com
 |---|---|
 | Follow Note S1 and Table S11 | Open the [interactive example](app/frontend/public/fig11.html) in a browser. Choose A followed by B. |
 | Try more comparisons | Select **Continue comparing** in the demo. The practice groups are synthetic. |
-| Run an adaptive session | Open **선호 추정** in the [console](app/README.md#run-locally). Choose a time budget or **무제한**. |
+| Run an adaptive session | Open **Elicitation** in the [console](app/README.md#run-locally). Choose a time budget or **Unlimited**. |
 | Inspect uncertainty | Review the posterior median, credible sets, sensitivity to assumptions and consistency checks in the console. |
 
 The console includes a separate 62-participant scenario bank. The [manuscript analysis](https://github.com/gunkuk/Normatively-Parameterized_Shared-Setpoint_Decision_Model/tree/main) uses 125 participants. The [guide](app/README.md#the-worked-example-and-adaptive-sessions) describes the distinction between the worked example and the operational features.

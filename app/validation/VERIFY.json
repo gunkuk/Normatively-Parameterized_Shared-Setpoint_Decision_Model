@@ -1,7 +1,7 @@
 [
   {
     "command": [
-      "C:\\Users\\rjs11\\Desktop\\DB\\2_PAPER\\04_\uaddc\ubc94 \ub9e4\uac1c \uacf5\uc720\uc628\ub3c4 \uc124\uc815 (BAE)\\(git) release\\app\\.venv\\Scripts\\python.exe",
+      "app\\.venv\\Scripts\\python.exe",
       "-m",
       "pytest",
       "app/backend/tests",
@@ -9,7 +9,7 @@
     ],
     "status": "PASS",
     "returncode": 0,
-    "output": "...........................................                              [100%]\n============================== warnings summary ===============================\napp\\.venv\\Lib\\site-packages\\starlette\\testclient.py:37\n  C:\\Users\\rjs11\\Desktop\\DB\\2_PAPER\\04_\uaddc\ubc94 \ub9e4\uac1c \uacf5\uc720\uc628\ub3c4 \uc124\uc815 (BAE)\\(git) release\\app\\.venv\\Lib\\site-packages\\starlette\\testclient.py:37: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.\n    _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]\n\napp\\backend\\npsdm_app\\api.py:87\n  C:\\Users\\rjs11\\Desktop\\DB\\2_PAPER\\04_\uaddc\ubc94 \ub9e4\uac1c \uacf5\uc720\uc628\ub3c4 \uc124\uc815 (BAE)\\(git) release\\app\\backend\\npsdm_app\\api.py:87: DeprecationWarning: \n          on_event is deprecated, use lifespan event handlers instead.\n  \n          Read more about it in the\n          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).\n          \n    @app.on_event(\"startup\")\n\napp\\.venv\\Lib\\site-packages\\fastapi\\applications.py:4495\n  C:\\Users\\rjs11\\Desktop\\DB\\2_PAPER\\04_\uaddc\ubc94 \ub9e4\uac1c \uacf5\uc720\uc628\ub3c4 \uc124\uc815 (BAE)\\(git) release\\app\\.venv\\Lib\\site-packages\\fastapi\\applications.py:4495: DeprecationWarning: \n          on_event is deprecated, use lifespan event handlers instead.\n  \n          Read more about it in the\n          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).\n          \n    return self.router.on_event(event_type)\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n43 passed, 3 warnings in 5.53s\n"
+    "output": "...........................................                              [100%]\n============================== warnings summary ===============================\napp\\.venv\\Lib\\site-packages\\starlette\\testclient.py:37\n  app\\.venv\\Lib\\site-packages\\starlette\\testclient.py:37: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.\n    _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]\n\napp\\backend\\npsdm_app\\api.py:87\n  app\\backend\\npsdm_app\\api.py:87: DeprecationWarning: \n          on_event is deprecated, use lifespan event handlers instead.\n  \n          Read more about it in the\n          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).\n          \n    @app.on_event(\"startup\")\n\napp\\.venv\\Lib\\site-packages\\fastapi\\applications.py:4495\n  app\\.venv\\Lib\\site-packages\\fastapi\\applications.py:4495: DeprecationWarning: \n          on_event is deprecated, use lifespan event handlers instead.\n  \n          Read more about it in the\n          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).\n          \n    return self.router.on_event(event_type)\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n43 passed, 3 warnings in 5.53s\n"
   },
   {
     "command": [

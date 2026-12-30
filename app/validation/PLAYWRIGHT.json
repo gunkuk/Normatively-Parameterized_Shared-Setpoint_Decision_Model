@@ -2,11 +2,11 @@
   "config": {
     "argv": [
       "C:\\Users\\rjs11\\AppData\\Local\\Programs\\nodejs\\node.exe",
-      "C:\\Users\\rjs11\\Desktop\\DB\\2_PAPER\\04_규범 매개 공유온도 설정 (BAE)\\(git) release\\app\\frontend\\node_modules\\@playwright\\test\\cli.js",
+      "app/frontend\\node_modules\\@playwright\\test\\cli.js",
       "test"
     ],
-    "configFile": "C:\\Users\\rjs11\\Desktop\\DB\\2_PAPER\\04_규범 매개 공유온도 설정 (BAE)\\(git) release\\app\\frontend\\playwright.config.ts",
-    "rootDir": "C:/Users/rjs11/Desktop/DB/2_PAPER/04_규범 매개 공유온도 설정 (BAE)/(git) release/app/frontend/tests",
+    "configFile": "app/frontend\\playwright.config.ts",
+    "rootDir": "app/frontend/tests",
     "failOnFlakyTests": false,
     "forbidOnly": false,
     "fullyParallel": false,
@@ -22,7 +22,7 @@
     "preserveOutput": "always",
     "projects": [
       {
-        "outputDir": "C:/Users/rjs11/Desktop/DB/2_PAPER/04_규범 매개 공유온도 설정 (BAE)/(git) release/app/frontend/test-results",
+        "outputDir": "app/frontend/test-results",
         "repeatEach": 1,
         "retries": 0,
         "metadata": {
@@ -30,7 +30,7 @@
         },
         "id": "",
         "name": "",
-        "testDir": "C:/Users/rjs11/Desktop/DB/2_PAPER/04_규범 매개 공유온도 설정 (BAE)/(git) release/app/frontend/tests",
+        "testDir": "app/frontend/tests",
         "testIgnore": [],
         "testMatch": [
           "**/*.@(spec|test).?(c|m)[jt]s?(x)"
@@ -42,15 +42,15 @@
       {
         "grep": {},
         "grepInvert": null,
-        "outputDir": "C:\\Users\\rjs11\\Desktop\\DB\\2_PAPER\\04_규범 매개 공유온도 설정 (BAE)\\(git) release\\app\\frontend\\test-results",
+        "outputDir": "app/frontend\\test-results",
         "repeatEach": 1,
         "retries": 0,
         "metadata": {
           "actualWorkers": 1
         },
         "name": "",
-        "testDir": "C:\\Users\\rjs11\\Desktop\\DB\\2_PAPER\\04_규범 매개 공유온도 설정 (BAE)\\(git) release\\app\\frontend\\tests",
-        "snapshotDir": "C:\\Users\\rjs11\\Desktop\\DB\\2_PAPER\\04_규범 매개 공유온도 설정 (BAE)\\(git) release\\app\\frontend\\tests",
+        "testDir": "app/frontend\\tests",
+        "snapshotDir": "app/frontend\\tests",
         "testIgnore": [],
         "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
         "timeout": 60000,

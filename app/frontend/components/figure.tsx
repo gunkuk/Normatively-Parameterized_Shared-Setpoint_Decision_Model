@@ -65,17 +65,17 @@ export function FigureFrame({
       role={focused ? "dialog" : undefined}
       aria-modal={focused ? true : undefined}
       className={`figure-frame ${focused ? "figure-focused" : ""}`}
-      aria-label={`${title} Figure 영역`}
+      aria-label={`${title} figure`}
     >
       <div className="figure-toolbar">
-        <span>{title} · Figure 보기에서는 이 패널만 표시합니다.</span>
+        <span>{title} · Focus mode shows this panel alone.</span>
         <Button
           ref={toggle}
           variant="outline"
           aria-pressed={focused}
           onClick={() => setFocused(!focused)}
         >
-          {focused ? "기본 화면으로 돌아가기" : `${title} Figure 보기`}
+          {focused ? "Back to console" : `Focus on ${title.toLowerCase()} figure`}
         </Button>
       </div>
       <div className="figure-paper" data-figure={title}>

@@ -19,7 +19,7 @@ class Bank:
         desired = dict(zip(people.subject, people.representative_c))
         self.people = {
             str(int(r.subject)): dict(
-                sex="여성" if int(r.sex) == 0 else "남성",
+                sex="Female" if int(r.sex) == 0 else "Male",
                 age=int(r.age),
                 desired_c=float(r.representative_c),
             )

@@ -8,7 +8,7 @@ The app preserves the historical research implementation. It uses the frozen 62-
 
 **The two choices in Fig. 11 are an illustration. Operators can answer many more questions.** Start with the [interactive page](frontend/public/fig11.html) or open `/fig11.html` from the login screen. It runs locally without a token. The interface uses the two comparisons in Table S11, with an optional bank of 128 synthetic practice groups. Choose A at 22 °C and then B at 23 °C to recover ε = 2 and 23.6 °C. The **Adopt policy** button records the selection in the current tab only.
 
-For repeated elicitation, sign in and open **선호 추정**. The default **무제한** setting removes the session clock. Time budgets of 5, 10 and 30 minutes include computation time. The first comparison is fixed. The console chooses subsequent comparisons by expected information gain from the responses so far. A session can end when the next comparison offers negligible information. You can review intermediate results. The second comparison can differ from Table S11.
+For repeated elicitation, sign in and open **Elicitation**. The default **Unlimited** setting removes the session clock. Time budgets of 5, 10 and 30 minutes include computation time. The first comparison is fixed. The console chooses subsequent comparisons by expected information gain from the responses so far. A session can end when the next comparison offers negligible information. You can review intermediate results. The second comparison can differ from Table S11.
 
 | Component | Purpose |
 |---|---|

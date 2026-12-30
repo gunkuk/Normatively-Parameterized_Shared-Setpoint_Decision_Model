@@ -43,7 +43,7 @@ def test_question_temperature_differences_and_real_demographics():
     assert len(q["participants"]) == 5
     for p, subject in zip(q["participants"], b.lookup[q["group_id"]]["members"]):
         assert p["age"] == b.people[subject]["age"]
-        assert p["sex"] in ["여성", "남성"]
+        assert p["sex"] in ["Female", "Male"]
         assert "subject" not in p
 
 

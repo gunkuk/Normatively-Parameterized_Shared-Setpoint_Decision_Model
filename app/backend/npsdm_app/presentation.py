@@ -39,19 +39,19 @@ def present(bank, question, seed, trial_count):
             individual_c=differences.tolist(),
         ),
         participants=[
-            dict(label=f"참여자 {i+1}", **bank.people[person])
+            dict(label=f"Participant {i+1}", **bank.people[person])
             for i, person in enumerate(g["members"])
         ],
         scenario=dict(
             n=g["n"],
             desired_min_c=min(g["desired"]),
             desired_max_c=max(g["desired"]),
-            description=f'연구 참여자의 자료를 재조합한 가상 {g["n"]}명이 한 공간에서 같은 설정 온도를 사용한다고 가정합니다. 각자의 희망 온도가 다른 상황에서 두 안 중 하나를 선택해 주세요.',
-            provenance="실제 동시 재실 집단이 아닌 합성 그룹입니다. 성별·나이는 원자료, 희망 온도는 연구에서 도출한 대표값입니다.",
+            description=f'This scenario combines study records for {g["n"]} people sharing a room. Choose one temperature for the group.',
+            provenance="The study provided age and sex. Preferred temperatures are representative values derived from the study. This group is synthetic.",
         ),
         display_seed=seed + trial_count,
         display_order=np.random.default_rng(seed + trial_count).permutation(2).tolist(),
-        label="어떤 공유 온도를 선택하시겠어요?",
-        utility_interpretation="모델 효용: 실제 쾌적감 측정값이 아닙니다.",
+        label="Which shared setpoint would you choose?",
+        utility_interpretation="Utility is a model estimate. It does not measure actual comfort.",
     )
     return q

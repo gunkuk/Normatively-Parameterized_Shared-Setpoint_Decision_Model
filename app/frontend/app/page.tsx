@@ -5,25 +5,25 @@ import { ResultFigure } from "@/components/result";
 import { QuestionPanel } from "@/components/question";
 type Json = Record<string, any>;
 const navigation = [
-  { label: "시작 안내", pages: ["Overview"] },
-  { label: "선호 추정", pages: ["Elicitation"] },
+  { label: "Getting started", pages: ["Overview"] },
+  { label: "Elicitation", pages: ["Elicitation"] },
   {
-    label: "운영",
+    label: "Operations",
     pages: ["Operation", "Policies", "Buildings / Zones", "Data ingest"],
   },
   {
-    label: "분석·관리",
+    label: "Analytics & admin",
     pages: ["Analytics", "Research / Quality", "Settings / Roles"],
   },
 ];
 const pageNames: Record<string, string> = {
-  Operation: "온도 권고",
-  Policies: "정책",
-  "Buildings / Zones": "공간",
-  "Data ingest": "사람·희망 온도 등록",
-  Analytics: "운영 분석",
-  "Research / Quality": "연구·품질",
-  "Settings / Roles": "설정·권한",
+  Operation: "Setpoint recommendations",
+  Policies: "Policies",
+  "Buildings / Zones": "Zones",
+  "Data ingest": "Occupancy & preferences",
+  Analytics: "Operations analytics",
+  "Research / Quality": "Research & quality",
+  "Settings / Roles": "Settings & roles",
 };
 function DemoEntry({
   busy,
@@ -36,20 +36,20 @@ function DemoEntry({
 }) {
   return (
     <div className="notice demo-entry">
-      <strong>DEMO · 가상 데이터로 온도 권고 체험</strong>
+      <strong>Demo · Try a recommendation with simulated data</strong>
       <p>
-        가상 재실자와 희망 온도를 자동으로 등록하고, 예시 정책(ε = 1)으로 권고
-        온도를 계산합니다.
+        The console creates simulated occupants and preferred temperatures,
+        then recommends a setpoint using the example policy (ε = 1).
       </p>
       {admin ? (
         <Button disabled={busy} onClick={onDemo}>
-          예시 정책 승인 후 DEMO 실행
+          Approve sample policy and run demo
         </Button>
       ) : (
         <p>
-          예시 정책 승인은 관리자 권한이 필요합니다. 승인 정책이 있다면 운영
-          화면에서 공간 선택 → DEMO → 가상 데이터 생성 → 권고 온도 계산 순서로
-          진행하세요.
+          An administrator must approve the sample policy. If a policy is already approved,
+          open Setpoint recommendations, choose a zone and select DEMO.
+          Generate simulated data, then calculate a recommendation.
         </p>
       )}
     </div>
@@ -58,7 +58,7 @@ function DemoEntry({
 function Detail({ data }: { data: unknown }) {
   return (
     <details>
-      <summary>근거·원자료 보기</summary>
+      <summary>View evidence and source data</summary>
       <pre>{JSON.stringify(data, null, 2)}</pre>
     </details>
   );
@@ -92,7 +92,7 @@ export default function Home() {
   const [kind, setKind] = useState("COMMON_FIXED");
   const [gridEps, setGridEps] = useState("{}");
   const [fallback, setFallback] = useState("");
-  const [name, setName] = useState("연구실 공유 공간");
+  const [name, setName] = useState("Shared laboratory");
   const [site, setSite] = useState("Research building");
   const [domain, setDomain] = useState("preferences");
   const [payload, setPayload] = useState("[]");
@@ -198,8 +198,8 @@ export default function Home() {
   }
   async function startDemo() {
     const z = await api("/sites/zones", "POST", {
-      site_name: "가상 체험 건물",
-      name: "첫 체험 공간",
+      site_name: "Demo building",
+      name: "Demo zone",
     });
     const p = await api("/policies/draft", "POST", {
       zone_id: z.id,
@@ -207,7 +207,7 @@ export default function Home() {
       epsilon: 1,
       fallback_epsilon: 1,
       rationale:
-        "사용자가 예시 정책 승인 후 DEMO 실행을 선택함. 추정값이 아닌 체험용 기준.",
+        "The operator explicitly approved the demo policy. It uses a preset value for demonstration.",
     });
     await api(`/policies/${p.id}/approve`, "POST");
     const data = await api(`/demo/seed?zone_id=${z.id}`, "POST");
@@ -225,7 +225,7 @@ export default function Home() {
     setDecision(d);
     setTab("Operation");
     setMessage(
-      "가상 체험을 준비했습니다. 아래 권고를 확인하고 승인·적용 기록 흐름을 체험하세요.",
+      "Demo ready. Review the recommendation below, then record approval and application separately.",
     );
   }
   async function exportRun() {
@@ -246,15 +246,15 @@ export default function Home() {
         <div className="eyebrow">NORMATIVE DECISION SUPPORT</div>
         <h1>NPSDM Console</h1>
         <a className="paper-link" href="/fig11.html" target="_blank" rel="noreferrer">
-          Fig. 11 · 논문 예시 열기 ↗
+          Fig. 11 · Open the worked example ↗
         </a>
         <p className="muted">
-            논문의 두 선택은 계산 과정을 설명하는 예시입니다. 두 번째 응답 뒤
-            Continue comparing을 누르면 더 비교할 수 있습니다. 응답에 따라 다음 질문을
-            고르는 설문은 콘솔에 연결한 뒤 선호 추정에서 시작하세요.
+            The two choices in the paper are an example. Select{" "}
+            <strong>Continue comparing</strong> to try more groups after the second choice.
+            For an adaptive survey, sign in and open Elicitation.
           </p>
-        <p>공유 온도 결정의 근거와 운용 이력을 한곳에서 관리합니다.</p>
-        <label htmlFor="access">로컬 접근 토큰</label>
+        <p>Review shared setpoints and track how each decision was made.</p>
+        <label htmlFor="access">Local access token</label>
         <input
           id="access"
           type="password"
@@ -263,8 +263,8 @@ export default function Home() {
           autoComplete="off"
         />
         <p className="muted">
-          관리자가 발급한 토큰을 입력하세요. 토큰은 현재 화면 메모리에만
-          보관합니다.
+          Use the token provided by your administrator. The console holds it
+          in memory while you are signed in.
         </p>
         {error && (
           <p role="alert" className="error">
@@ -272,7 +272,7 @@ export default function Home() {
           </p>
         )}
         <Button disabled={busy || !entry} onClick={() => setToken(entry)}>
-          콘솔 연결
+          Connect to console
         </Button>
       </main>
     );
@@ -282,7 +282,7 @@ export default function Home() {
       <aside className="sidebar">
         <div className="brand">NPSDM</div>
         <div className="subtitle">OPERATOR CONSOLE / 01</div>
-        <nav className="nav" aria-label="주 메뉴">
+        <nav className="nav" aria-label="Main navigation">
           {navigation.map(({ label, pages }) => (
             <button
               key={label}
@@ -308,7 +308,7 @@ export default function Home() {
             <div className="eyebrow">SHARED SETPOINT DECISION MODEL</div>
             <h1>{tab}</h1>
               <a className="paper-link" href="/fig11.html" target="_blank" rel="noreferrer">
-                Fig. 11 · 논문 예시 열기 ↗
+                Fig. 11 · Open the worked example ↗
               </a>
           </div>
           <div>
@@ -323,7 +323,7 @@ export default function Home() {
                 setEntry("");
               }}
             >
-              로그아웃
+              Sign out
             </Button>
           </div>
         </header>
@@ -345,7 +345,7 @@ export default function Home() {
             <nav
               key={group.label}
               className="workspace-nav actions"
-              aria-label={group.label + " 세부 메뉴"}
+              aria-label={group.label + " submenu"}
             >
               {group.pages.map((page) => (
                 <Button
@@ -362,17 +362,17 @@ export default function Home() {
         {tab === "Overview" && (
           <>
             <section className="card welcome">
-              <span className="eyebrow">처음 사용하는 분을 위한 안내</span>
-              <h2>서로 다른 희망 온도, 하나의 공유 온도</h2>
+              <span className="eyebrow">Getting started</span>
+              <h2>Different preferences, one shared setpoint</h2>
               <p>
-                어떤 사람은 22°C를, 다른 사람은 26°C를 원할 때 모두에게 같은
-                온도를 적용해야 합니다. 이 앱은{" "}
-                <strong>누구의 불편을 얼마나 우선할지</strong> 당신의 선택으로
-                알아보고, 그 기준으로 공간의 권고 온도를 계산합니다.
+                One occupant prefers 22 °C and another prefers 26 °C.
+                The room has one thermostat. Your choices show us{" "}
+                <strong>whose discomfort to prioritize</strong> and how much weight
+                to give it when setting the room temperature.
               </p>
               <p>
-                결과는 자동 제어 명령이 아닙니다. 운영자가 검토하고 승인한 뒤
-                적용 여부를 따로 기록합니다.
+                An operator reviews the recommendation and approves or rejects it.
+                Record separately whether anyone applied the setpoint.
               </p>
               <div className="actions">
                 <Button
@@ -389,97 +389,97 @@ export default function Home() {
                     })
                   }
                 >
-                  데이터 없이 첫 질문 체험
+                  Try the first question without data
                 </Button>
                 <Button
                   variant="outline"
                   disabled={busy || user.role !== "Admin"}
                   onClick={() => run(startDemo)}
                 >
-                  예시 정책 승인 후 DEMO 실행
+                  Approve sample policy and run demo
                 </Button>
               </div>
               <p className="muted">
-                DEMO 버튼은 ε=1인 예시 정책을 승인하고 가상 데이터로 한 번
-                계산합니다. 선호 추정 결과가 아니며 실제 설비나 실제 관측에
-                영향을 주지 않습니다. Admin 권한이 필요합니다.
+                The demo approves a sample policy (ε = 1) and runs it once with synthetic inputs.
+                It uses a preset value and leaves equipment and actual observations untouched.
+                Only an administrator can start it.
               </p>
             </section>
             <div className="grid">
               <section className="card">
-                <h2>이 앱에서 얻게 되는 것</h2>
+                <h2>What you get</h2>
                 <p>
-                  <strong>① 선택 기준 ε</strong>
+                  <strong>1. Your decision parameter, ε</strong>
                   <br />
-                  평균과 가장 불리한 사람 사이에서 어떤 결정을 선호하는지
-                  나타냅니다. 정답이나 성향 점수가 아닙니다.
+                  Your choices indicate the weight you give to average utility and to occupants
+                  with the lowest utility. The estimate depends on the model.
                 </p>
                 <p>
-                  <strong>② 권고 온도</strong>
+                  <strong>2. A recommended setpoint</strong>
                   <br />
-                  현재 사람들의 희망 온도와 승인한 기준을 이용해 계산합니다.
+                  The console combines current preferences with the approved policy.
                 </p>
                 <p>
-                  <strong>③ 결정의 근거와 이력</strong>
+                  <strong>3. A decision history</strong>
                   <br />
-                  권고·승인·실제 적용 보고·실내 측정값을 각각 확인합니다.
+                  Compare recommendations, approvals, reported actions and measured temperatures.
                 </p>
               </section>
               <section className="card">
-                <h2>지금 시작하려면</h2>
+                <h2>What you need</h2>
                 <p>
-                  선호 질문만 체험하려면 준비물이 없습니다. 실제 운영에는 공간
-                  정보, 현재 재실자와 각자의 최근 희망 온도가 필요합니다.
+                  You can try a comparison immediately. For operations, enter a zone,
+                  its current occupants and their recent preferred temperatures.
                 </p>
                 <p className="notice">
-                  가상 데이터(DEMO)로 흐름을 익힌 뒤 실제 데이터를 등록하세요.
-                  실내 온도만으로는 재실자의 희망 온도를 알 수 없습니다.
+                  Practice in DEMO mode before entering actual data.
+                  Indoor temperature alone cannot tell you what occupants prefer.
                 </p>
                 <p className="muted">
-                  현재 등록: 공간 {zones.length}개 · 정책 {policies.length}개 ·
-                  결정 {history.length}건
+                  Zones: {zones.length} · Policies: {policies.length} ·
+                  Decisions: {history.length}
                 </p>
               </section>
             </div>
             <section className="card">
-              <h2>처음부터 실제 운영까지</h2>
+              <h2>From the first choice to daily operation</h2>
               <ol className="onboarding">
                 {[
                   [
                     "1",
-                    "선호 선택",
+                    "Compare setpoints",
                     "Elicitation",
-                    "가상 그룹의 두 온도 중 하나를 선택합니다. 답변에서 공통 기준을 추정하고, 필요한 경우 그룹별 기준을 따로 보여줍니다.",
+                    "Choose between two setpoints for each synthetic group. The console estimates a common ε and checks whether it varies across contexts.",
                   ],
                   [
                     "2",
-                    "공간 만들기",
+                    "Create a zone",
                     "Buildings / Zones",
-                    "건물·공간과 허용 온도 범위를 등록합니다. 여기서 만든 공간이 데이터와 정책의 기준이 됩니다.",
+                    "Enter the building, zone and permitted temperature range. This zone links your data to the policy.",
                   ],
                   [
                     "3",
-                    "사람·희망 온도 등록",
+                    "Enter occupancy and preferences",
                     "Data ingest",
-                    "누가 재실 중인지와 각자의 희망 온도를 CSV·JSON으로 등록합니다. DEMO는 이 단계를 가상 데이터로 대신합니다.",
+                    "Upload occupancy and preferred temperatures as CSV or JSON. DEMO generates simulated inputs for you.",
                   ],
                   [
                     "4",
-                    "정책 검토·승인",
+                    "Review and approve a policy",
                     "Policies",
-                    "추정 결과 또는 명시적으로 정한 기준을 검토하고 승인합니다. 미식별 그룹의 대체 기준도 따로 지정합니다.",
+                    "Review the estimate or specify a policy. Choose a fallback for groups with insufficient evidence.",
                   ],
                   [
                     "5",
-                    "온도 계산·처리 기록",
+                    "Calculate and record a decision",
                     "Operation",
-                    "공간·모드·승인 정책을 선택해 계산합니다. 승인했다는 사실과 실제 적용했다는 사실을 구분해 기록합니다.",
+                    "Choose the zone, mode and approved policy. Record approval and actual application separately.",
                   ],
                   [
                     "6",
-                    "변화 확인·내보내기",
+                    "Review changes and export records",
                     "Analytics",
-                    "권고·적용·측정 온도와 유효 관측시간을 확인합니다. 추정 세션 화면에서 기록 ZIP을 내려받을 수 있습니다.",
+                    "Compare recommended, applied and measured temperatures with observation coverage. Export a ZIP file from the survey session.",
                   ],
                 ].map(([num, title, target, description]) => (
                   <li key={num}>
@@ -488,7 +488,7 @@ export default function Home() {
                       <h3>{title}</h3>
                       <p>{description}</p>
                       <Button variant="outline" onClick={() => setTab(target)}>
-                        {title} 화면 열기
+                        Open {title}
                       </Button>
                     </div>
                   </li>
@@ -496,35 +496,35 @@ export default function Home() {
               </ol>
             </section>
             <section className="card">
-              <h2>운영 모드 선택하기</h2>
+              <h2>Choose an operating mode</h2>
               <table>
                 <thead>
                   <tr>
-                    <th>모드</th>
-                    <th>언제 쓰나요?</th>
-                    <th>데이터</th>
+                    <th>Mode</th>
+                    <th>When to use it</th>
+                    <th>Data</th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr>
                     <td>DEMO</td>
-                    <td>실제 자료 없이 사용 흐름 체험</td>
-                    <td>가상</td>
+                    <td>Practice without site data</td>
+                    <td>Simulated</td>
                   </tr>
                   <tr>
                     <td>REPLAY</td>
-                    <td>과거 시점의 자료로 결정을 다시 계산</td>
-                    <td>실제 입력 자료</td>
+                    <td>Recalculate decisions using past observations</td>
+                    <td>Recorded inputs</td>
                   </tr>
                   <tr>
                     <td>SHADOW</td>
-                    <td>현재 자료로 권고만 비교</td>
-                    <td>실제 입력 자료</td>
+                    <td>Compare recommendations with current conditions</td>
+                    <td>Recorded inputs</td>
                   </tr>
                   <tr>
                     <td>ASSISTED_LIVE</td>
-                    <td>운영자가 승인하고 적용·확인을 별도 기록</td>
-                    <td>실제 입력 자료</td>
+                    <td>Review recommendations and record application and confirmation</td>
+                    <td>Recorded inputs</td>
                   </tr>
                 </tbody>
               </table>
@@ -534,22 +534,22 @@ export default function Home() {
         {tab === "Buildings / Zones" && (
           <div className="grid">
             <section className="card">
-              <h2>공간 등록</h2>
-              <label htmlFor="site">건물 이름</label>
+              <h2>Register a zone</h2>
+              <label htmlFor="site">Building name</label>
               <input
                 id="site"
                 value={site}
                 onChange={(e) => setSite(e.target.value)}
               />
-              <label htmlFor="zone-name">공간 이름</label>
+              <label htmlFor="zone-name">Zone name</label>
               <input
                 id="zone-name"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
               />
               <p className="muted">
-                기본 운용 범위 18–28°C · Asia/Seoul · 관측 유효시간 60분 · 결정
-                간격 15분. 추가 구성은 검증된 API로 지정합니다.
+                Defaults: 18–28 °C, Asia/Seoul, a 60-minute observation window and
+                15-minute decisions. Use the API to configure other settings.
               </p>
               <Button
                 disabled={busy}
@@ -561,15 +561,15 @@ export default function Home() {
                     });
                     setZone(z.id);
                     await refresh();
-                    setMessage("공간을 등록했습니다.");
+                    setMessage("Zone registered.");
                   })
                 }
               >
-                공간 등록
+                Register zone
               </Button>
             </section>
             <section className="card">
-              <h2>등록된 공간</h2>
+              <h2>Registered zones</h2>
               {zones.map((z) => (
                 <div key={z.id}>
                   <h3>{z.name}</h3>
@@ -585,31 +585,31 @@ export default function Home() {
         {tab === "Elicitation" && (
           <>
             <section className="card">
-              <h2>공유 온도 선택으로 우선순위 알아보기</h2>
+              <h2>How do you choose a shared setpoint?</h2>
               <p className="muted">
-                가상 그룹마다 제시되는 두 온도 중 더 적절한 안을 선택하세요. 이
-                선택을 바탕으로 평균적인 만족과 가장 불리한 사람을 얼마나
-                우선할지 나타내는 ε를 추정합니다. 첫 질문은 바로 표시됩니다.
+                Choose one of two setpoints for each synthetic group. Your answers
+                help estimate how you balance average utility against the lowest utility.
+                The first question is ready immediately.
               </p>
               <div className="grid">
                 <div>
                   <p className="muted" id="choice-guide">
-                    논문의 두 질문은 예시입니다. 여기서는 응답에 따라 다음 비교를
-                    고릅니다. 여러 번 선택하면 선호 범위를 더 좁히거나 선택 간
-                    충돌을 확인할 수 있습니다. ‘무제한’은 시간 제한을 해제합니다.
-                    추가 정보가 거의 없으면 질문이 종료됩니다.
+                    The two questions in Fig. 11 illustrate the method.
+                    The console uses your answers to choose further comparisons.
+                    Choose Unlimited to remove the time limit. The survey can still end
+                    when another question would provide little information.
                   </p>
-                  <label htmlFor="budget">설문 시간 예산</label>
+                  <label htmlFor="budget">Survey time limit</label>
                   <select
                     id="budget"
                     aria-describedby="choice-guide"
                     value={budget}
                     onChange={(e) => setBudget(e.target.value)}
                   >
-                    <option value="0">무제한</option>
-                    <option value="300">5분</option>
-                    <option value="600">10분</option>
-                    <option value="1800">30분</option>
+                    <option value="0">Unlimited</option>
+                    <option value="300">5 minutes</option>
+                    <option value="600">10 minutes</option>
+                    <option value="1800">30 minutes</option>
                   </select>
                   <div className="actions">
                     <Button
@@ -626,12 +626,12 @@ export default function Home() {
                         })
                       }
                     >
-                      새 세션 만들기
+                      Create session
                     </Button>
                   </div>
                 </div>
                 <div>
-                  <label htmlFor="session">기존 세션 ID</label>
+                  <label htmlFor="session">Existing session ID</label>
                   <input
                     id="session"
                     value={sessionInput}
@@ -655,7 +655,7 @@ export default function Home() {
                         })
                       }
                     >
-                      세션 이어보기
+                      Continue session
                     </Button>
                   </div>
                 </div>
@@ -666,28 +666,28 @@ export default function Home() {
                     <p
                       className="survey-clock"
                       role="timer"
-                      aria-label="설문 남은 시간"
+                      aria-label="Survey time remaining"
                     >
-                      남은 시간{" "}
+                      Time remaining{" "}
                       <strong>
                         {remaining === null
-                          ? "무제한"
+                          ? "Unlimited"
                           : `${String(Math.floor(remaining / 60)).padStart(2, "0")}:${String(remaining % 60).padStart(2, "0")}`}
                       </strong>
                       <small>
                         {remaining === 0
-                          ? "시간 종료 · 이전 응답은 결과 확인에서 볼 수 있습니다."
-                          : "다음 질문 계산 시간도 포함됩니다."}
+                          ? "Time is up. Select View results to see previous responses."
+                          : "The timer includes time spent computing the next question."}
                       </small>
                     </p>
                   )}
-                  <p className="muted">세션 {session}</p>
+                  <p className="muted">Session {session}</p>
                   <div className="actions">
                     <Button
                       disabled={busy || state?.status === "COMPUTING"}
                       onClick={() => run(next)}
                     >
-                      다음 질문 계산
+                      Get next question
                     </Button>
                     <Button
                       variant="outline"
@@ -699,7 +699,7 @@ export default function Home() {
                         )
                       }
                     >
-                      결과 확인
+                      View results
                     </Button>
                     <Button
                       variant="outline"
@@ -710,10 +710,10 @@ export default function Home() {
                         })
                       }
                     >
-                      중단 세션 재개
+                      Resume paused session
                     </Button>
                     <Button variant="outline" onClick={() => run(exportRun)}>
-                      기록 내보내기
+                      Export records
                     </Button>
                     <Button
                       variant="outline"
@@ -724,7 +724,7 @@ export default function Home() {
                         })
                       }
                     >
-                      세션 종료
+                      End session
                     </Button>
                   </div>
                 </>
@@ -732,29 +732,29 @@ export default function Home() {
             </section>
             {state?.status === "COMPUTING" && (
               <section className="card" role="status">
-                <h2>선택하신 응답의 다음 질문을 준비하고 있습니다</h2>
+                <h2>Preparing the next question based on your answer</h2>
                 <p>
-                  A/B 응답별 선계산이 아직 끝나지 않았습니다. 완료된 정확한
-                  결과만 사용하며, 이후 같은 응답 경로에서는 캐시를 바로
-                  불러옵니다.
+                  The console is evaluating both response paths. It displays the next
+                  question when the calculation is complete and reuses the result
+                  when a later session follows the same path.
                 </p>
                 <progress
-                  aria-label="후보 평가 진행률"
+                  aria-label="Candidate evaluation progress"
                   max={1}
                   value={state.progress}
                 />
                 <p>
-                  {Math.round(state.progress * 100)}% · 화면을 닫아도 서버에서
-                  계산을 계속합니다.
+                  {Math.round(state.progress * 100)}% · The server keeps working
+                  if you close this page.
                 </p>
               </section>
             )}
             {state &&
               !["IDLE", "READY", "COMPUTING"].includes(state.status) && (
                 <div className="notice">
-                  세션 상태:{" "}
+                  Session status:{" "}
                   {state.status === "TIME_BUDGET_ENDED"
-                    ? "시간 종료 · 00:00"
+                    ? "Time is up · 00:00"
                     : state.status}
                   <Detail data={state} />
                 </div>
@@ -770,33 +770,33 @@ export default function Home() {
             {result && (
               <>
                 <p className="muted">
-                    현재 결과는 누적 응답을 이용한 베이지안 추정입니다. 필요한 경우
-                    설문으로 돌아가 비교를 더 진행할 수 있습니다. 논문 예시는
-                    두 선택에 모두 부합하는 대표 정책을 확인합니다.
+                    The Bayesian estimate uses your responses so far. You can return
+                    to the survey to compare more groups. The paper illustrates
+                    how two choices can identify a representative policy.
                   </p>
                   <ResultFigure result={result} count={result.response_count} />
                 <section className="card">
-                  <h2>{result.stage} · 공통 ε 비교 기준</h2>
+                  <h2>{result.stage} · Common ε benchmark</h2>
                   <Detail data={result.common} />
                   <div className="notice">
-                    {result.deterministic.status} · 엄격한 일관성 구간은
-                    베이지안 credible set과 다릅니다. 구간 간 충돌은 실제 맥락별
-                    도덕적 선호 차이를 증명하지 않습니다.
+                    {result.deterministic.status} · The strict consistency interval and
+                    the Bayesian credible set answer different questions. Conflicting intervals
+                    alone cannot establish that moral preferences vary by context.
                   </div>
                   {result.stage === "COMMON" && (
                     <p className="muted">
-                      공통 ε로 설명할 수 없는 두 구간이 확인되면 구간별 추정으로
-                      전환합니다. 두 구간은 각각 응답을 설명할 수 있어야 하며,
-                      가능한 ε 범위가 서로 겹치지 않아야 합니다.
+                      The console switches to context-specific estimates if each of two
+                      contexts has a nonempty set of consistent ε values and the two
+                      sets have no values in common.
                     </p>
                   )}
                   <Detail data={result.deterministic} />
-                  <h3>사전분포·응답 모형·적분 해상도 민감도</h3>
+                  <h3>Sensitivity to priors, response models and grid resolution</h3>
                   <table>
                     <thead>
                       <tr>
-                        <th>가정</th>
-                        <th>ε 중앙값</th>
+                        <th>Assumption</th>
+                        <th>Median ε</th>
                         <th>credible set</th>
                       </tr>
                     </thead>
@@ -813,7 +813,7 @@ export default function Home() {
                 </section>
                 {result.stage === "CONTEXTUAL" && (
                   <section className="card">
-                    <h2>구간별 ε · 고정 정책 비교</h2>
+                    <h2>Context-specific ε and fixed-policy comparison</h2>
                     <div className="heatmap">
                       {Object.entries(result.grids).map(([g, v]) => {
                         const s = v as Json;
@@ -825,36 +825,36 @@ export default function Home() {
                             {g}
                             <strong>
                               {s.status === "UNIDENTIFIED"
-                                ? "미식별"
+                                ? "Unidentified"
                                 : s.median.toFixed(2)}
                             </strong>
                             {s.status === "UNIDENTIFIED"
-                              ? "사전분포에 의존"
-                              : "추정·미보정"}
+                              ? "Prior-dependent"
+                              : "Uncalibrated estimate"}
                           </div>
                         );
                       })}
                     </div>
                     <div className="notice">
-                      고정 ε는 맥락별 규범 목표에 대한 기대 후회 최소화
-                      정책입니다. 전체적 참 ε를 추정하는 값이 아닙니다.
+                      The fixed policy minimizes expected regret across contexts.
+                      Its ε represents an operational choice across different objectives.
                     </div>
-                    <label htmlFor="weight-mode">고정 정책의 목표 분포</label>
+                    <label htmlFor="weight-mode">Target distribution for the fixed policy</label>
                     <select
                       id="weight-mode"
                       value={weightMode}
                       onChange={(e) => setWeightMode(e.target.value)}
                     >
-                      <option value="uniform_grid">40개 구간 균등</option>
+                      <option value="uniform_grid">Equal weights across 40 contexts</option>
                       <option value="observed_frequency">
-                        관측 빈도 가중치 직접 지정
+                        Enter observed frequencies
                       </option>
                     </select>
                     {weightMode !== "uniform_grid" && (
                       <>
                         <label htmlFor="weights">
-                          모든 구간의 가중치 JSON (합계 1, 관측 기간·출처는 정책
-                          근거에 기록)
+                          Weights for all contexts (JSON, sum = 1). Record the observation
+                          period and data source in the policy rationale.
                         </label>
                         <textarea
                           id="weights"
@@ -871,12 +871,12 @@ export default function Home() {
                               );
                               setWeightJson(JSON.stringify(w.weights, null, 2));
                               setMessage(
-                                `최근 30일 관측 노출 ${w.coverage_seconds}초에서 가중치를 계산했습니다.`,
+                                `Calculated weights from ${w.coverage_seconds} seconds of observation over the past 30 days.`,
                               );
                             })
                           }
                         >
-                          관측 빈도에서 가중치 가져오기
+                          Load observed frequencies
                         </Button>
                       </>
                     )}
@@ -896,13 +896,13 @@ export default function Home() {
                         })
                       }
                     >
-                      고정 정책 후회 계산
+                      Calculate fixed-policy regret
                     </Button>
                     <p className="muted">
-                      고정 정책 상태: {result.fixed_policy?.status ?? "대기"} ·
-                      대표 ε:{" "}
-                      {String(result.fixed_policy?.epsilon ?? "계산 중")} · 기대
-                      후회:{" "}
+                      Fixed policy: {result.fixed_policy?.status ?? "Pending"} ·
+                      Representative ε:{" "}
+                      {String(result.fixed_policy?.epsilon ?? "Computing")} · Expected
+                      regret:{" "}
                       {result.fixed_policy?.expected_regret?.toFixed(6) ?? "—"}
                     </p>
                     <Button
@@ -915,7 +915,7 @@ export default function Home() {
                         )
                       }
                     >
-                      고정 정책 결과 갱신
+                      Refresh fixed-policy results
                     </Button>
                     <div className="actions">
                       <Button
@@ -939,7 +939,7 @@ export default function Home() {
                           setTab("Policies");
                         }}
                       >
-                        식별된 구간별 정책 검토
+                        Review identified policies by context
                       </Button>
                       <Button
                         disabled={!result.fixed_policy?.numerical_global_search}
@@ -950,7 +950,7 @@ export default function Home() {
                           setTab("Policies");
                         }}
                       >
-                        고정 ε 정책 검토
+                        Review fixed ε policy
                       </Button>
                     </div>
                     <Detail data={result.fixed_policy} />
@@ -963,9 +963,9 @@ export default function Home() {
         {tab === "Policies" && (
           <div className="grid">
             <section className="card">
-              <h2>정책 초안</h2>
+              <h2>Draft policy</h2>
               <ZoneSelect zones={zones} zone={zone} setZone={setZone} />
-              <label htmlFor="kind">정책 종류</label>
+              <label htmlFor="kind">Policy type</label>
               <select
                 id="kind"
                 value={kind}
@@ -975,27 +975,27 @@ export default function Home() {
                 <option>CONTEXTUAL_BY_GRID</option>
                 <option>REGRET_OPTIMAL_FIXED</option>
               </select>
-              <label htmlFor="epsilon">ε (또는 infinity)</label>
+              <label htmlFor="epsilon">ε (or infinity)</label>
               <input
                 id="epsilon"
                 value={epsilon}
                 onChange={(e) => setEpsilon(e.target.value)}
               />
-              <label htmlFor="grid-eps">구간별 ε (JSON)</label>
+              <label htmlFor="grid-eps">ε by context (JSON)</label>
               <textarea
                 id="grid-eps"
                 value={gridEps}
                 onChange={(e) => setGridEps(e.target.value)}
               />
-              <label htmlFor="fallback">미식별·범위 밖 fallback ε (선택)</label>
+              <label htmlFor="fallback">Fallback ε for unidentified or out-of-range groups (optional)</label>
               <input
                 id="fallback"
                 value={fallback}
                 onChange={(e) => setFallback(e.target.value)}
               />
               <p className="muted">
-                미식별 구간은 추정된 값으로 승인할 수 없습니다. fallback은
-                별도의 운영자 선택입니다.
+                An unidentified group cannot receive an estimated policy value.
+                An operator can choose a fallback explicitly.
               </p>
               <Button
                 disabled={busy || !zone}
@@ -1016,11 +1016,11 @@ export default function Home() {
                   })
                 }
               >
-                검토용 초안 저장
+                Save draft for review
               </Button>
             </section>
             <section className="card">
-              <h2>버전별 승인</h2>
+              <h2>Approve a policy version</h2>
               {policies.map((p) => (
                 <div className="card" key={p.id}>
                   <h3>{p.kind}</h3>
@@ -1039,7 +1039,7 @@ export default function Home() {
                         })
                       }
                     >
-                      이 정책 승인
+                      Approve this policy
                     </Button>
                   )}
                 </div>
@@ -1050,7 +1050,7 @@ export default function Home() {
         {tab === "Operation" && (
           <>
             <section className="card">
-              <h2>운영 입력</h2>
+              <h2>Operating inputs</h2>
               <DemoEntry
                 busy={busy}
                 admin={user.role === "Admin"}
@@ -1059,7 +1059,7 @@ export default function Home() {
               <div className="grid">
                 <div>
                   <ZoneSelect zones={zones} zone={zone} setZone={setZone} />
-                  <label htmlFor="mode">운영 모드</label>
+                  <label htmlFor="mode">Operating mode</label>
                   <select
                     id="mode"
                     value={mode}
@@ -1071,13 +1071,13 @@ export default function Home() {
                   </select>
                 </div>
                 <div>
-                  <label htmlFor="policy">승인 정책</label>
+                  <label htmlFor="policy">Approved policy</label>
                   <select
                     id="policy"
                     value={policy}
                     onChange={(e) => setPolicy(e.target.value)}
                   >
-                    <option value="">정책 선택</option>
+                    <option value="">Select a policy</option>
                     {policies
                       .filter(
                         (p) => p.status === "APPROVED" && p.zone_id === zone,
@@ -1088,7 +1088,7 @@ export default function Home() {
                         </option>
                       ))}
                   </select>
-                  <label htmlFor="at">결정 시각 (ISO 8601, 비우면 현재)</label>
+                  <label htmlFor="at">Decision time (ISO 8601, defaults to now)</label>
                   <input
                     id="at"
                     value={at}
@@ -1106,12 +1106,12 @@ export default function Home() {
                       const r = await api(`/demo/seed?zone_id=${zone}`, "POST");
                       setAt(r.at);
                       setMessage(
-                        `가상 관측 ${r.count}개 생성. 실제 관측과 분리됩니다.`,
+                        `Generated ${r.count} simulated observations. The console keeps them separate from actual data.`,
                       );
                     })
                   }
                 >
-                  가상 데이터 생성
+                  Generate simulated data
                 </Button>
                 <Button
                   disabled={busy || !zone || !policy}
@@ -1129,55 +1129,55 @@ export default function Home() {
                     })
                   }
                 >
-                  권고 온도 계산
+                  Calculate setpoint
                 </Button>
               </div>
             </section>
             {decision && (
               <section className="card">
-                <h2>권고 검토 · 아직 적용되지 않음</h2>
+                <h2>Review recommendation · Pending action</h2>
                 {decision.mode === "DEMO" && (
                   <p className="notice">
-                    DEMO · 가상 재실자·희망 온도·실내 온도를 사용한 권고입니다.
-                    실내 온도는 시뮬레이션에서 생성한 값입니다.
+                    DEMO · The recommendation uses simulated occupants, preferred
+                    temperatures and indoor temperatures.
                   </p>
                 )}
                 <div className="stats">
                   <div className="stat">
-                    권고<strong>{decision.recommended_c.toFixed(1)}°C</strong>
+                    Recommended setpoint<strong>{decision.recommended_c.toFixed(1)}°C</strong>
                   </div>
                   <div className="stat">
                     <span>
                       {decision.mode === "DEMO"
-                        ? "모의 실내 온도"
-                        : "실내 측정"}
+                        ? "Simulated indoor temperature"
+                        : "Measured indoor temperature"}
                     </span>
                     <strong>
                       {decision.measured_environment?.indoor_temperature_c?.toFixed(
                         1,
-                      ) ?? "없음"}
+                      ) ?? "Unavailable"}
                       {decision.measured_environment?.indoor_temperature_c !=
                         null && "°C"}
                     </strong>
                   </div>
                   <div className="stat">
-                    평균 모델 효용
+                    Mean modeled utility
                     <strong>
                       {decision.modeled_metrics.efficiency.toFixed(3)}
                     </strong>
                   </div>
                   <div className="stat">
-                    최저 모델 효용
+                    Minimum modeled utility
                     <strong>
                       {decision.modeled_metrics.equity.toFixed(3)}
                     </strong>
                   </div>
                 </div>
                 <p className="muted">
-                  {decision.n}명 · {decision.grid ?? "범위 밖"} ·{" "}
-                  {decision.quality.join(", ") || "입력 검사 통과"}
+                  {decision.n} occupants · {decision.grid ?? "Outside grid"} ·{" "}
+                  {decision.quality.join(", ") || "Input checks passed"}
                 </p>
-                <label htmlFor="action-value">변경·수동 적용·확인 온도</label>
+                <label htmlFor="action-value">Override, applied or confirmed setpoint (°C)</label>
                 <input
                   id="action-value"
                   type="number"
@@ -1185,7 +1185,7 @@ export default function Home() {
                   value={actionValue}
                   onChange={(e) => setActionValue(e.target.value)}
                 />
-                <label htmlFor="note">처리 근거</label>
+                <label htmlFor="note">Reason for action</label>
                 <input
                   id="note"
                   value={note}
@@ -1193,11 +1193,11 @@ export default function Home() {
                 />
                 <div className="actions">
                   {[
-                    ["APPROVED", "승인"],
-                    ["REJECTED", "거부"],
-                    ["OVERRIDE", "변경"],
-                    ["MANUALLY_APPLIED", "수동 적용 기록"],
-                    ["INDEPENDENTLY_CONFIRMED", "관측 확인 기록"],
+                    ["APPROVED", "Approve"],
+                    ["REJECTED", "Reject"],
+                    ["OVERRIDE", "Override"],
+                    ["MANUALLY_APPLIED", "Record manual application"],
+                    ["INDEPENDENTLY_CONFIRMED", "Record independent confirmation"],
                   ].map(([kind, label]) => (
                     <Button
                       key={kind}
@@ -1218,7 +1218,7 @@ export default function Home() {
                             },
                           );
                           setMessage(
-                            `${label}을 저장했습니다. 설비에 명령을 전송하지 않습니다.`,
+                            `Saved action: ${label}. No equipment command was sent.`,
                           );
                         })
                       }
@@ -1231,7 +1231,7 @@ export default function Home() {
               </section>
             )}
             <section className="card">
-              <h2>운영 이력</h2>
+              <h2>Decision history</h2>
               <History
                 zones={zones}
                 rows={history
@@ -1244,21 +1244,21 @@ export default function Home() {
         )}
         {tab === "Data ingest" && (
           <section className="card">
-            <h2>사람·희망 온도 등록</h2>
+            <h2>Enter occupancy and preferences</h2>
             <DemoEntry
               busy={busy}
               admin={user.role === "Admin"}
               onDemo={() => run(startDemo)}
             />
-            <h3>파일 또는 직접 입력</h3>
+            <h3>Upload a file or enter records</h3>
             <p className="muted">
-              시간대가 포함된 observed_at, zone_id, ACTUAL/SIMULATED
-              data_origin과 출처 source를 명시하세요. 전체 요청을 검증한 후
-              저장합니다.
+              Include observed_at with a time zone, zone_id, data_origin (ACTUAL or SIMULATED)
+              and the source field. The console validates the entire request
+              before saving any records.
             </p>
             <div className="grid">
               <div>
-                <label htmlFor="domain">관측 종류</label>
+                <label htmlFor="domain">Observation type</label>
                 <select
                   id="domain"
                   value={domain}
@@ -1276,7 +1276,7 @@ export default function Home() {
                 </select>
               </div>
               <div>
-                <label htmlFor="format">입력 형식</label>
+                <label htmlFor="format">Input format</label>
                 <select
                   id="format"
                   value={format}
@@ -1287,7 +1287,7 @@ export default function Home() {
                 </select>
               </div>
             </div>
-            <label htmlFor="file">파일 불러오기</label>
+            <label htmlFor="file">Load file</label>
             <input
               id="file"
               type="file"
@@ -1297,7 +1297,7 @@ export default function Home() {
                 if (f) f.text().then(setPayload);
               }}
             />
-            <label htmlFor="payload">입력 내용</label>
+            <label htmlFor="payload">Records</label>
             <textarea
               id="payload"
               value={payload}
@@ -1326,7 +1326,7 @@ export default function Home() {
                   );
                 }}
               >
-                선호 입력 예시
+                Load preference example
               </Button>
               <Button
                 disabled={busy}
@@ -1338,11 +1338,11 @@ export default function Home() {
                       format === "CSV" ? payload : JSON.parse(payload),
                       format === "CSV",
                     );
-                    setMessage(`${r.count}개 관측 저장 완료`);
+                    setMessage(`Saved ${r.count} observations.`);
                   })
                 }
               >
-                검증 후 저장
+                Validate and save
               </Button>
             </div>
           </section>
@@ -1350,9 +1350,9 @@ export default function Home() {
         {tab === "Analytics" && (
           <>
             <section className="card">
-              <h2>노출시간 기반 운영 분석</h2>
+              <h2>Operations by exposure time</h2>
               <ZoneSelect zones={zones} zone={zone} setZone={setZone} />
-              <label htmlFor="analysis-mode">데이터 모드</label>
+              <label htmlFor="analysis-mode">Data mode</label>
               <select
                 id="analysis-mode"
                 value={mode}
@@ -1362,7 +1362,7 @@ export default function Home() {
                   <option key={m}>{m}</option>
                 ))}
               </select>
-              <label htmlFor="period">집계 기간</label>
+              <label htmlFor="period">Reporting period</label>
               <select
                 id="period"
                 value={period}
@@ -1385,7 +1385,7 @@ export default function Home() {
                     )
                   }
                 >
-                  분석 조회
+                  Run analysis
                 </Button>
               </div>
             </section>
@@ -1395,17 +1395,17 @@ export default function Home() {
                   {report.timezone} · {mode}
                 </h2>
                 <p className="muted">
-                  권고 온도로 계산한 모델 효용입니다. 측정 쾌적감이나 인과적
-                  에너지 절감 효과가 아닙니다.
+                  The utility scores use recommended setpoints. They estimate thermal utility
+                  and cannot establish measured comfort or energy savings.
                 </p>
                 <table>
                   <thead>
                     <tr>
-                      <th>기간</th>
-                      <th>유효 초</th>
-                      <th>사람×초</th>
-                      <th>평균 모델 효용</th>
-                      <th>환경 관측 누락 초</th>
+                      <th>Period</th>
+                      <th>Valid seconds</th>
+                      <th>Person-seconds</th>
+                      <th>Mean modeled utility</th>
+                      <th>Seconds without indoor data</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -1427,14 +1427,14 @@ export default function Home() {
                   actions={report.actions}
                 />
                 <History zones={zones} rows={report.series} />
-                <h3>승인·적용 기록</h3>
+                <h3>Approval and application log</h3>
                 <table>
                   <thead>
                     <tr>
-                      <th>시각</th>
-                      <th>처리 상태</th>
-                      <th>온도</th>
-                      <th>근거</th>
+                      <th>Time</th>
+                      <th>Action</th>
+                      <th>Temperature</th>
+                      <th>Reason</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -1455,18 +1455,18 @@ export default function Home() {
         )}
         {tab === "Research / Quality" && (
           <section className="card">
-            <h2>검증 범위와 과학적 가정</h2>
+            <h2>Study scope and modeling assumptions</h2>
             <p>
-              62명에서 반복 표집한 2,400개 그룹이며, 독립적인 외부 검증 표본
-              2,400개가 아닙니다.
+              The console samples 2,400 groups from 62 participants.
+              Repeated draws can include some of the same people.
             </p>
             <p>
-              응답 모형의 κ=30, lapse=0.05와 q 균등 사전분포는 보정되지 않은
-              기본 가정입니다. 추정 정확도나 운영 효과를 보장하지 않습니다.
+              The response model uses κ = 30 and a lapse probability of 0.05, with a uniform prior on q.
+              These are uncalibrated assumptions. Estimate accuracy and field performance can vary.
             </p>
             <p>
-              전체 후보 53,172,000개 · 64개 적분 노드 · float64 · 첫 전체 탐색
-              실측 377초.
+              The full search evaluates 53,172,000 candidates at 64 integration nodes
+              using float64. The first recorded run took 377 seconds.
             </p>
             <Button
               onClick={() =>
@@ -1475,33 +1475,33 @@ export default function Home() {
                 )
               }
             >
-              출처·구간 경계 조회
+              View sources and context boundaries
             </Button>
             <Detail data={report} />
             <div className="notice">
-              기술 검증 결과와 미완료 항목은 저장소
-              app/validation/TEST_REPORT.md를 확인하세요.
+              For technical validation results and remaining limitations, see
+              app/validation/TEST_REPORT.md.
             </div>
           </section>
         )}
         {tab === "Settings / Roles" && (
           <section className="card">
-            <h2>과학 설정과 접근 권한</h2>
+            <h2>Model settings and access</h2>
             <p>
               {user.id} · {user.role} · tenant {user.tenant}
             </p>
             <p className="muted">
-              Admin: 공간·설정 관리 / Researcher: 추론·분석 / Operator: 정책
-              승인·운영 / Viewer: 조회. 서버에서 권한을 검사합니다.
+              Admins manage zones and settings. Researchers estimate preferences and analyze data.
+              Operators approve policies and review decisions. Viewers can inspect results. The server enforces roles.
             </p>
             <p>
-              과학 설정은 SETTINGS.yaml의 버전을 변경하고 검증·재시작해
-              적용합니다. 기존 세션의 설정을 소급 변경하지 않습니다.
+              Version the settings in SETTINGS.yaml, validate them and restart the server.
+              Existing sessions keep the settings they started with.
             </p>
             <p className="notice">
-              후보 수는 2,400 × M(M−1)/2입니다. M은 설정한 온도 개수이며, 간격을
-              절반으로 줄이면 후보 수가 약 4배 증가합니다. 범위·간격 변경은 새
-              은행 버전과 새 성능 검증을 필요로 합니다.
+              For M candidate temperatures, the question bank contains 2,400 × M(M−1)/2 pairs.
+              Halving the step roughly quadruples the search. A new range or step requires
+              a new bank version and new performance tests.
             </p>
             <Detail data={settings} />
           </section>
@@ -1521,13 +1521,13 @@ function ZoneSelect({
 }) {
   return (
     <>
-      <label htmlFor="zone-select">운영 공간</label>
+      <label htmlFor="zone-select">Operating zone</label>
       <select
         id="zone-select"
         value={zone}
         onChange={(e) => setZone(e.target.value)}
       >
-        <option value="">공간 선택</option>
+        <option value="">Select a zone</option>
         {zones.map((z) => (
           <option key={z.id} value={z.id}>
             {z.name}
@@ -1543,18 +1543,18 @@ function History({ rows, zones = [] }: { rows: Json[]; zones?: Json[] }) {
       <table>
         <thead>
           <tr>
-            <th>시간</th>
-            <th>모드</th>
-            <th>권고 °C</th>
-            <th>측정 °C</th>
-            <th>N / 구간</th>
+            <th>Time</th>
+            <th>Mode</th>
+            <th>Recommended °C</th>
+            <th>Measured °C</th>
+            <th>N / Context</th>
           </tr>
         </thead>
         <tbody>
           {rows.map((r) => (
             <tr key={r.id}>
               <td>
-                {new Date(r.observed_at).toLocaleString("ko-KR", {
+                {new Date(r.observed_at).toLocaleString("en-US", {
                   timeZone:
                     zones.find((z) => z.id === r.zone_id)?.timezone || "UTC",
                 })}
@@ -1567,10 +1567,10 @@ function History({ rows, zones = [] }: { rows: Json[]; zones?: Json[] }) {
               <td>{r.recommended_c.toFixed(1)}</td>
               <td>
                 {r.measured_environment?.indoor_temperature_c?.toFixed(1) ??
-                  "미관측"}
+                  "Unobserved"}
               </td>
               <td>
-                {r.n} / {r.grid ?? "범위 밖"}
+                {r.n} / {r.grid ?? "Outside grid"}
               </td>
             </tr>
           ))}
@@ -1578,7 +1578,7 @@ function History({ rows, zones = [] }: { rows: Json[]; zones?: Json[] }) {
       </table>
     </div>
   ) : (
-    <div className="empty">아직 기록된 결정이 없습니다.</div>
+    <div className="empty">No decisions yet.</div>
   );
 }
 
@@ -1610,12 +1610,12 @@ function TemperatureChart({
     `${40 + ((r.time - t0) / Math.max(1, t1 - t0)) * 580},${130 - ((v - low) / (high - low)) * 110}`;
   return (
     <>
-      <h3>권고·수동 적용·실내 측정 온도</h3>
+      <h3>Recommended, manually applied and measured temperatures</h3>
       <svg
         className="chart"
         viewBox="0 0 640 155"
         role="img"
-        aria-label="시간별 권고·수동 적용·측정 온도"
+        aria-label="Recommended, manually applied and measured temperatures over time"
       >
         <text x="0" y="22" fontSize="11">
           {high}°C
@@ -1655,8 +1655,8 @@ function TemperatureChart({
         ))}
       </svg>
       <p className="muted">
-        녹색: 권고 / 갈색: 실내 측정 / 파랑: 수동 적용 보고. 점 사이 선은 시각적
-        연결이며 연속 관측을 뜻하지 않습니다.
+        Green shows recommendations, brown shows measurements and blue shows reported manual applications.
+        Lines connect the observations. Temperatures between them are unknown.
       </p>
     </>
   );
